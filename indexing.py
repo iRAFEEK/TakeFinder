@@ -130,6 +130,23 @@ def index_version():
     return f"semantic-v1-{int((MODELS / 'mobile.pth').exists())}-{int(speech_available())}-{int(available('sentence'))}-{int(available('clip'))}"
 
 
+CLOTHING = re.compile(
+    r"\b(black|white|gr[ae]y|red|orange|yellow|green|blue|purple|pink|brown)"
+    r"\s+(jacket|coat|shirt|t-shirt|sweater|hoodie|dress|blouse|pants|skirt)\b", re.I)
+
+
+def clothing_prompts(color, garment):
+    target = f"a person wearing a {color} {garment}"
+    alternatives = [f"a person wearing a {other} {garment}"
+                    for other in ("white","black","gray","red","blue","green","brown")
+                    if other != color]
+    alternatives += [f"a person wearing a {color} {item}" for item in ("shirt","dress","jacket")
+                     if item != garment]
+    alternatives += [f"a person in front of a {color} background",
+                     f"a {garment} hanging on a rack"]
+    return embed_text(target,"clip"), np.array([embed_text(p,"clip") for p in alternatives])
+
+
 def find_moments(query, entries):
     query = re.sub(r"^\s*(?:(?:please\s+)?(?:find|fine|show|locate)\s+(?:me\s+)?)", "", query.strip(), flags=re.I)
     explicit_speech = bool(re.search(r"\b(says?|said|saying|hear|heard|spoken|mentions?)\b", query, re.I))
@@ -141,6 +158,12 @@ def find_moments(query, entries):
     subject = re.sub(r"^(?:an?|the)\s+", "", query, flags=re.I)
     object_query = len(subject.split()) == 1 and not explicit_speech
     scene = embed_text("a photo of " + subject if not explicit_speech else query, "clip")
+    outfit = CLOTHING.search(query) if not explicit_speech else None
+    if outfit:
+        if not available("clip"):
+            return []
+        color, garment = outfit.groups()
+        scene, alternatives = clothing_prompts(color.lower().replace("grey","gray"), garment.lower())
     signals = []
     windows = []
     def cosine(a,b):
@@ -159,6 +182,17 @@ def find_moments(query, entries):
             semantic = max(cosine(sentence,row.get("speech_vector")), cosine(sentence,row.get("label_vector")))
             visual = cosine(scene,row.get("frame_vector"))
             label_terms = words(row["visual"])
+            if outfit:
+                frame = row.get("frame_vector")
+                if not frame:
+                    continue
+                margin = visual - float(np.max(alternatives @ frame))
+                if visual < .245 or margin < .006:
+                    continue
+                signals.append((0., margin, visual))
+                windows.append(dict(clip=key, start=row["start"], end=row["end"],
+                                    visual=row["visual"], speech="", at_start=""))
+                continue
             if object_query:
                 # A spoken mention alone cannot establish that an object is visible.
                 if visual < .255 and not terms.issubset(label_terms):
