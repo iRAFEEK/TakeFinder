@@ -3,6 +3,7 @@ import colorsys
 from collections import Counter
 from functools import lru_cache
 import os
+import re
 from pathlib import Path
 
 import av
@@ -130,12 +131,16 @@ def index_version():
 
 
 def find_moments(query, entries):
+    query = re.sub(r"^\s*(?:(?:please\s+)?(?:find|fine|show|locate)\s+(?:me\s+)?)", "", query.strip(), flags=re.I)
+    explicit_speech = bool(re.search(r"\b(says?|said|saying|hear|heard|spoken|mentions?)\b", query, re.I))
     fillers = words("find show me the a an where when does it he she they is in on of and with says said clip video moment wearing holding")
     terms = words(query) - fillers
     if not terms:
         return []
     sentence = embed_text(query, "sentence")
-    scene = embed_text(query, "clip")
+    subject = re.sub(r"^(?:an?|the)\s+", "", query, flags=re.I)
+    object_query = len(subject.split()) == 1 and not explicit_speech
+    scene = embed_text("a photo of " + subject if not explicit_speech else query, "clip")
     signals = []
     windows = []
     def cosine(a,b):
@@ -153,7 +158,13 @@ def find_moments(query, entries):
             lexical = len(terms & words(row["visual"]+" "+speech)) / len(terms)
             semantic = max(cosine(sentence,row.get("speech_vector")), cosine(sentence,row.get("label_vector")))
             visual = cosine(scene,row.get("frame_vector"))
-            if not lexical and semantic < .2 and visual < .16:
+            label_terms = words(row["visual"])
+            if object_query:
+                # A spoken mention alone cannot establish that an object is visible.
+                if visual < .255 and not terms.issubset(label_terms):
+                    continue
+            elif not (lexical >= .66 or visual >= .26 or semantic >= .42
+                      or (semantic >= .25 and visual >= .16)):
                 continue
             signals.append((lexical + .12*len(terms & words(row["speech"]))/len(terms), semantic, visual))
             windows.append(dict(clip=key, start=anchor["start"], end=row["end"], visual=row["visual"],
