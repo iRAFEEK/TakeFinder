@@ -5,7 +5,7 @@ on:
       target:
         description: Product component
         type: choice
-        options: [player, search]
+        options: [player, search, prototype]
         default: player
       idea:
         description: Product goal
@@ -51,9 +51,12 @@ jobs:
           FACTORY_MODEL_ENDPOINT: http://127.0.0.1:8080/v1/chat/completions
           FACTORY_MODEL: coder
           IDEA: ${{ inputs.idea }}
+          PROTOTYPE: ${{ inputs.target == 'prototype' }}
           PLAYER: ${{ inputs.target == 'player' || startsWith(github.ref_name, 'factory-demo/player') }}
         run: |
-          if [ "$PLAYER" = true ]; then
+          if [ "$PROTOTYPE" = true ]; then
+            python3 factory/prototype.py "$IDEA"
+          elif [ "$PLAYER" = true ]; then
             python3 factory/run.py "${IDEA:-Build TakeFinder's complete local editor interface.} $(cat factory/player-contract.txt)" --agent model --edit player.html --check factory/scenarios/player.py
           else
             python3 factory/run.py "${IDEA:-Match English singular and plural object names in both directions, preserving whole-word matches.}" --agent model --edit search.py --check factory/scenarios/plurals.py
@@ -66,3 +69,8 @@ jobs:
           path: |
             .factory-runs/*/report.json
             .factory-runs/*/verified.patch
+            .factory-runs/product-*/contract.txt
+            .factory-runs/product-*/cases.json
+            .factory-runs/product-*/project/main.py
+            .factory-runs/product-*/project/.factory-runs/*/report.json
+            .factory-runs/product-*/project/.factory-runs/*/verified.patch
