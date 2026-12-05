@@ -9,6 +9,7 @@ import subprocess
 import sys
 import time
 import uuid
+from model_worker import work
 
 
 def command(args, cwd, **kwargs):
@@ -19,8 +20,9 @@ def command(args, cwd, **kwargs):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("idea", help="Product requirement in plain language")
-    cli.add_argument("--agent", choices=["codex", "attached"], default="codex")
+    cli.add_argument("--agent", choices=["model", "codex", "attached"], default="codex")
     cli.add_argument("--check", default=str(Path(__file__).resolve().parent / "scenarios/moments.py"), help="Path to independent Python acceptance script. Runs with candidate as cwd.")
+    cli.add_argument("--edit", action="append", help="Product file available to the model; repeat for multiple files.")
     args = cli.parse_args()
     root = Path(command(["git", "rev-parse", "--show-toplevel"], ".",
                         check=True).stdout.strip())
@@ -45,6 +47,8 @@ def main():
     def ask(stage, instruction):
         prompt = f"Product idea: {args.idea}\n{instruction}"
         (run / (stage + ".prompt")).write_text(prompt)
+        if args.agent == "model":
+            return work(stage, prompt, candidate, args.edit or ["search.py"])
         if args.agent == "attached":
             # Protocol for a coding agent already running in an IDE.
             response = run / (stage + ".response")
@@ -67,7 +71,8 @@ def main():
         return response
 
     def verify():
-        p = command([sys.executable, str(verifier)], candidate, timeout=180)
+        env = {k:v for k,v in os.environ.items() if k in {"PATH","LANG","TMPDIR","TAKEFINDER_MODELS","SYSTEMROOT"}}
+        p = command([sys.executable, str(verifier)], candidate, timeout=180, env=env)
         return dict(passed=p.returncode == 0, output=(p.stdout + p.stderr)[-4000:])
 
     try:

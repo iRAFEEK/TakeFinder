@@ -1,0 +1,34 @@
+name: TakeFinder factory
+on:
+  workflow_dispatch:
+    inputs:
+      idea:
+        description: Search behavior to build
+        required: true
+        default: Match English singular and plural object names in both directions, preserving whole-word matches.
+  push:
+    branches: ['factory-demo/**']
+permissions:
+  contents: read
+  models: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run TakeFinder's planner, builder and release gate
+        env:
+          FACTORY_MODEL_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IDEA: ${{ inputs.idea || 'Match English singular and plural object names in both directions, preserving whole-word matches.' }}
+        run: python3 factory/run.py "$IDEA" --agent model --edit search.py --check factory/scenarios/plurals.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: factory-evidence
+          include-hidden-files: true
+          path: |
+            .factory-runs/*/report.json
+            .factory-runs/*/verified.patch
