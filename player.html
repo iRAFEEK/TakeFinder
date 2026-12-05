@@ -31,12 +31,20 @@ async function connect(path, previousToken){
   player.hidden=true;player.removeAttribute('src');player.load();const failures=[];
   for(const [i,file] of folder.files.entries()){
    if(seq!==generation)return;
-   byId('library').textContent=folder.name+' · Indexing '+(i+1)+' of '+folder.files.length+' · '+file.name;
+   const prefix=folder.name+' · '+clips.size+' searchable · '+(i+1)+' of '+folder.files.length+' · '+file.name;
+   byId('library').textContent=prefix;
+   let active=true;
+   const timer=setInterval(async()=>{
+    try{
+     const p=await post('/folder-progress',{folder:folder.folder});
+     if(active && seq===generation && p.id===file.id)byId('library').textContent=prefix+' · '+p.stage+' '+p.second+'s'+(p.total?' / '+p.total+'s':'');
+    }catch{}
+   },1500);
    try {
     const {key}=await post('/folder-index',{folder:folder.folder,id:file.id});
     if(seq!==generation)return;
     clips.set(key,{name:file.name,url:'/media/'+folder.folder+'/'+file.id});byId('find').disabled=false;byId('query').disabled=false;
-   } catch(e){failures.push(file.name+': '+e.message);}
+   } catch(e){failures.push(file.name+': '+e.message);} finally{active=false;clearInterval(timer);}
   }
   if(seq!==generation)return;
   byId('library').textContent=folder.name+' · '+clips.size+' searchable video'+(clips.size===1?'':'s')+(failures.length?' · Skipped '+failures.join(', '):'');

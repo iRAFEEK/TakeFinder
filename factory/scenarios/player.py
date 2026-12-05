@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as temp:
     app.LIBRARY = Path(temp)/"index"
     sys.modules["indexing"] = SimpleNamespace(
         index_version=lambda:"browser-fixture",
-        index_video=lambda path:[{"visual":path.stem,"start":4,"speech":""}],
+        index_video=lambda path, progress=None:[{"visual":path.stem,"start":4,"speech":""}],
         find_moments=lambda query, entries:[dict(row,clip=k) for k,rows in entries for row in rows if query in row["visual"]])
     with app.ThreadingHTTPServer(("127.0.0.1",0), app.Handler) as server:
         Thread(target=server.serve_forever,daemon=True).start()

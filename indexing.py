@@ -73,7 +73,7 @@ def describe(image):
     return " · ".join(labels)
 
 
-def index_video(path):
+def index_video(path, progress=None):
     rows = []
     with av.open(str(path)) as media:
         if not media.streams.video:
@@ -81,6 +81,7 @@ def index_video(path):
         has_audio = bool(media.streams.audio)
         stream = media.streams.video[0]
         offset = float((stream.start_time or 0) * stream.time_base)
+        duration = (media.duration or 0)/1000000
         next_second = 0
         for frame in media.decode(stream):
             if frame.time is None:
@@ -88,6 +89,8 @@ def index_video(path):
             second = max(0., frame.time - offset)
             if second + .001 < next_second:
                 continue
+            if progress:
+                progress("Reading frames", second, duration)
             image = frame.to_image()
             image.thumbnail((960, 960))
             rows.append(dict(start=round(second,3), end=round(second+1,3),
@@ -98,13 +101,19 @@ def index_video(path):
     if has_audio and speech_available():
         from bisect import bisect_right
         times = [r["start"] for r in rows]
+        if progress:
+            progress("Transcribing audio", 0, duration)
         segments, _ = speech_model().transcribe(str(path), language="en", word_timestamps=True,
                                                 beam_size=1, condition_on_previous_text=False)
         for segment in segments:
+            if progress:
+                progress("Transcribing audio", segment.end, duration)
             for word in segment.words or []:
                 index = max(0, bisect_right(times, word.start) - 1)
                 rows[index]["speech"] += word.word
     for i, row in enumerate(rows):
+        if progress:
+            progress("Building search index", row["start"], duration)
         speech = " ".join(r["speech"].strip() for r in rows[i:i+3]).strip()
         row["speech_vector"] = embed_text(speech, "sentence")
         row["label_vector"] = embed_text(row["visual"], "sentence")

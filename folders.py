@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 EXTENSIONS = {".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".mpg", ".mpeg"}
 folders = {}
+progress = {}
 lock = threading.Lock()
 
 
@@ -40,6 +41,14 @@ def connect(path):
             if name.startswith(".") or item.suffix.lower() not in EXTENSIONS or item.is_symlink() or not item.is_file():
                 continue
             files[secrets.token_hex(12)] = str(item.relative_to(root))
+    def duration(item):
+        try:
+            import av
+            with av.open(str(root / item[1])) as media:
+                return media.duration if media.duration is not None else float("inf")
+        except (ImportError, OSError, ValueError):
+            return float("inf")
+    files = dict(sorted(files.items(), key=duration))
     with lock:
         folders[token] = (root, files)
     return listing(token)
@@ -56,6 +65,7 @@ def listing(token):
 def disconnect(token):
     with lock:
         folders.pop(token, None)
+        progress.pop(token, None)
     return {"disconnected":True}
 
 
@@ -77,7 +87,12 @@ def index(request, library, model_lock):
     target = library / key
     with model_lock:
         if not target.exists():
-            rows = index_video(path)
+            def report(stage, second, total):
+                with lock:
+                    if request["folder"] not in folders:
+                        raise ValueError("Folder disconnected.")
+                    progress[request["folder"]] = dict(id=request["id"],stage=stage,second=int(second),total=int(total))
+            rows = index_video(path, progress=report)
             if path.stat().st_mtime_ns != stat.st_mtime_ns:
                 raise ValueError("Video changed during indexing. Reconnect the folder.")
             temp = target.with_suffix(".new")

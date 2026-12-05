@@ -51,6 +51,10 @@ class Handler(BaseHTTPRequestHandler):
                 result = folders.listing(json.loads(self.rfile.read(length))["folder"])
             elif self.path == "/folders/disconnect":
                 result = folders.disconnect(json.loads(self.rfile.read(length))["folder"])
+            elif self.path == "/folder-progress":
+                token = json.loads(self.rfile.read(length))["folder"]
+                with folders.lock:
+                    result = folders.progress.get(token, {})
             elif self.path == "/folder-index":
                 result = folders.index(json.loads(self.rfile.read(length)), LIBRARY, MODEL_LOCK)
             elif self.path == "/search":
@@ -60,8 +64,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not keys or not all(re.fullmatch("[0-9a-f]{64}", k) for k in keys):
                     raise ValueError("Choose a video first.")
                 entries = [(key, json.loads((LIBRARY / key).read_text())) for key in keys]
-                with MODEL_LOCK:
-                    result = find_moments(request["query"], entries)
+                result = find_moments(request["query"], entries)
             else:
                 self.send_error(404)
                 return
