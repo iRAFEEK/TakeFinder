@@ -20,7 +20,7 @@ def command(args, cwd, **kwargs):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("idea", help="Product requirement in plain language")
-    cli.add_argument("--agent", choices=["model", "codex", "attached"], default="codex")
+    cli.add_argument("--agent", choices=["model", "codex", "attached", "rank-learner"], default="codex")
     cli.add_argument("--check", default=str(Path(__file__).resolve().parent / "scenarios/moments.py"), help="Path to independent Python acceptance script. Runs with candidate as cwd.")
     cli.add_argument("--edit", action="append", help="Product file available to the model; repeat for multiple files.")
     args = cli.parse_args()
@@ -47,6 +47,11 @@ def main():
     def ask(stage, instruction):
         prompt = f"Product idea: {args.idea}\n{instruction}"
         (run / (stage + ".prompt")).write_text(prompt)
+        if args.agent == "rank-learner":
+            from rank_learner import build
+            if stage == "plan":
+                return "Fit weights from labeled relevance preferences, compile the scoring function, and independently verify its behavior on held-out comparisons."
+            return build(candidate)
         if args.agent == "model":
             return work(stage, prompt, candidate, args.edit or ["search.py"])
         if args.agent == "attached":
