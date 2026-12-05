@@ -5,7 +5,7 @@
 <main><header><h1>Media library</h1><p>Find a photo or a moment in a video.</p></header>
 <section class="library-card" aria-labelledby="library-title"><div class="card-head"><span class="folder-icon" aria-hidden="true"></span><h2 id="library-title">Local folder</h2></div>
 <p id="library" role="status">Connect a folder to search photos and videos in its subfolders.</p>
-<div class="actions"><button id="choose">Choose folder</button><button id="disconnect" hidden>Disconnect folder</button></div>
+<div class="actions"><button id="choose">Choose folder</button><button id="resume" hidden>Resume indexing</button><button id="disconnect" hidden>Disconnect folder</button></div>
 <details id="manual"><summary>Enter a local folder path</summary><form id="folderForm"><label for="path">Folder on this computer</label><div class="row"><input id="path" required placeholder="/Users/you/Movies"><button>Connect folder</button></div></form></details></section>
 <form id="search"><label for="query">Describe a moment</label><div class="row"><input id="query" type="search" required placeholder="Someone holding a black bottle" disabled><button id="find" disabled>Find moments</button></div></form>
 <p id="status" role="status"></p><div class="workspace"><section id="results" aria-label="Matching moments"></section><video hidden controls playsinline aria-label="Selected moment"></video><img id="photo" hidden alt="Selected photo"></div></main>
@@ -13,13 +13,20 @@
 const byId = id => document.getElementById(id);
 const player = document.querySelector('video');
 let clips = new Map(), generation = 0, searchId = 0;
+let wakeQueue;
+function wake(){
+ byId('resume').hidden=true;
+ if(wakeQueue){wakeQueue();wakeQueue=null;}
+}
+byId('resume').onclick=wake;
+class ConnectionLost extends Error {}
 async function post(route,data){
- const r=await fetch(route,{method:'POST',headers:{'Content-Type':'application/json','X-TakeFinder':'local'},body:JSON.stringify(data)});
+ let r;try{r=await fetch(route,{method:'POST',headers:{'Content-Type':'application/json','X-TakeFinder':'local'},body:JSON.stringify(data)});}catch{throw new ConnectionLost('The local server connection was interrupted.');}
  if(!(r.headers.get('content-type')||'').includes('application/json'))throw Error('This local server could not open the library. Refresh TakeFinder and reconnect your folder.');
  const body=await r.json(); if(!r.ok) throw Error(body.error || 'Request failed'); return body;
 }
 async function connect(path, previousToken){
- const seq=++generation; ++searchId;
+ const seq=++generation; ++searchId;wake();
  byId('library').textContent='Opening folder…'; byId('find').disabled=true;
  try{
   const folder=previousToken?await post('/folders/reopen',{folder:previousToken}):await post('/folders',{path});
@@ -41,17 +48,36 @@ async function connect(path, previousToken){
     }catch{}
    },1500);
    try {
-    const {key}=await post('/folder-index',{folder:folder.folder,id:file.id});
+    let key;
+    while(seq===generation){
+     try{
+      ({key}=await post('/folder-index',{folder:folder.folder,id:file.id}));break;
+     }catch(err){
+      if(seq!==generation)return;
+      if(!(err instanceof ConnectionLost))throw err;
+      active=false;
+      byId('library').textContent=folder.name+' · '+clips.size+' searchable · Connection interrupted. Indexing paused.';
+      byId('resume').hidden=false;
+      await new Promise(resolve=>{wakeQueue=resolve;});
+      active=true;
+     }
+    }
     if(seq!==generation)return;
     clips.set(key,{name:file.name,kind:file.kind,url:'/media/'+folder.folder+'/'+file.id});byId('find').disabled=false;byId('query').disabled=false;
-   } catch(e){failures.push(file.name+': '+e.message);} finally{active=false;clearInterval(timer);}
+   } catch(e){
+    if(seq!==generation)return;
+    if(e.message.includes(folder.folder) || e.message.includes('Connect the folder again')){
+     sessionStorage.removeItem('folder');byId('library').textContent='The local server restarted. Choose your folder again to reuse its saved index.';return;
+    }
+    failures.push(file.name+': '+e.message);
+   } finally{active=false;clearInterval(timer);}
   }
   if(seq!==generation)return;
-  byId('library').textContent=folder.name+' · '+clips.size+' searchable file'+(clips.size===1?'':'s')+(failures.length?' · Skipped '+failures.join(', '):'');
+  byId('library').textContent=folder.name+' · '+clips.size+' searchable file'+(clips.size===1?'':'s')+(failures.length?' · Skipped '+failures.slice(0,2).join(', ')+(failures.length>2?' and '+(failures.length-2)+' more':''):'');
  } catch(e){if(seq===generation){if(previousToken)sessionStorage.removeItem('folder');byId('library').textContent=e.message;byId('manual').open=true;byId('find').disabled=!clips.size;}}
 }
 byId('disconnect').onclick=async()=>{
- const token=sessionStorage.getItem('folder'); ++generation; ++searchId;
+ const token=sessionStorage.getItem('folder'); ++generation; ++searchId;wake();
  sessionStorage.removeItem('folder');clips.clear();byId('query').disabled=true;byId('photo').hidden=true;byId('photo').removeAttribute('src');player.hidden=true;player.removeAttribute('src');player.load();
  byId('disconnect').hidden=true;byId('find').disabled=true;byId('status').textContent='';
  byId('results').replaceChildren();byId('library').textContent='Folder disconnected.';
