@@ -3,3 +3,5 @@ __pycache__/
 .env*
 *.mp4
 *.mov
+.factory-runs/
+.runner.lock

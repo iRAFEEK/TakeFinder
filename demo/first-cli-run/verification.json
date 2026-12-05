@@ -1,0 +1,53 @@
+{
+  "patch_sha256": "052a5b83a676ceb8c8e50f34ea9161de4b89989ba61f6e1d149f310aae90ceeb",
+  "before": {
+    "cases.json": {
+      "exit": 0,
+      "output": [
+        "PASS empty desk => ('take2.mp4', 4)",
+        "PASS red notebook start again => ('take1.mp4', 12)"
+      ]
+    },
+    "correction.json": {
+      "exit": 1,
+      "output": [
+        "FAIL Show me the empty desk, not the red notebook. => ('take1.mp4', 2)"
+      ]
+    },
+    "heldout.json": {
+      "exit": 1,
+      "output": [
+        "FAIL Find the desk without the red notebook in view. => ('take1.mp4', 2)"
+      ]
+    }
+  },
+  "after": {
+    "cases.json": {
+      "exit": 0,
+      "output": [
+        "PASS empty desk => ('take2.mp4', 4)",
+        "PASS red notebook start again => ('take1.mp4', 12)"
+      ]
+    },
+    "correction.json": {
+      "exit": 0,
+      "output": [
+        "PASS Show me the empty desk, not the red notebook. => ('take2.mp4', 4)"
+      ]
+    },
+    "heldout.json": {
+      "exit": 0,
+      "output": [
+        "PASS Find the desk without the red notebook in view. => ('take2.mp4', 4)"
+      ]
+    }
+  },
+  "actual_after": {
+    "clip": "take2.mp4",
+    "start": 4,
+    "end": 7,
+    "visual": "empty desk",
+    "speech": "start again"
+  },
+  "verified": true
+}

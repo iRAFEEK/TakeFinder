@@ -1,0 +1,13 @@
+{
+  "invocation_id": "c5d85371-d1f2-4ff6-a679-cbbb6e688182",
+  "task_id": "TF-001",
+  "role": "engineer",
+  "context_version": "3.0.0",
+  "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+  "started_at": "2026-12-05T11:20:05.799154+00:00",
+  "status": "SUCCEEDED",
+  "provider": "codex",
+  "exit_code": 0,
+  "session_id": "01a245ee-c68d-7eb1-8994-c36a7a22029d",
+  "finished_at": "2026-12-05T11:20:20.090557+00:00"
+}

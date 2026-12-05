@@ -1,0 +1,15 @@
+{
+  "expected": {
+    "query": "Show me the empty desk, not the red notebook.",
+    "clip": "take2.mp4",
+    "second": 4.0
+  },
+  "actual": {
+    "clip": "take1.mp4",
+    "start": 2,
+    "end": 5,
+    "visual": "red notebook",
+    "speech": ""
+  },
+  "passed": false
+}

@@ -1,0 +1,23 @@
+{
+  "expected": {
+    "query": "Show me the empty desk, not the red notebook.",
+    "clip": "take2.mp4",
+    "second": 4
+  },
+  "actual": {
+    "clip": "take1.mp4",
+    "start": 2,
+    "end": 5,
+    "visual": "red notebook",
+    "speech": ""
+  },
+  "passed": false,
+  "baseline_sha256": {
+    "cases.json": "ff31822a145d9397b6a698e0b63716c4a0b74aa043a89f6680340332ba099c86",
+    "correction.json": "49a2642b1be8f8386e30bd6bbacf07aebd989a4bf57d3c9569b7ca2c28b931a5",
+    "evaluate.py": "78b00e406ea8027e415bebf9a811bd7f6d2c97f12c9139f669f54be5e0c99196",
+    "heldout.json": "b9098520b7cfecc9f0700ddf879b07f897edaca9b4ecd96c988412f50b15ca96",
+    "search.py": "6ac381e724c7ba9b3c076d279b1c0f577323d37af367c58802d87d4caadb336a",
+    "windows.json": "c6e84cfff19d73da6b09c3f7183d831c2f8150592c04770c7b8fad3917ef3862"
+  }
+}

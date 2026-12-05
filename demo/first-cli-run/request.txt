@@ -1,0 +1,44 @@
+Improve the general search behavior for the recorded editor correction. Preserve the search(query, windows) interface and existing positive queries. Do not hard-code examples. Return only a git unified diff for search.py with a/search.py and b/search.py paths. The following JSON contains example data.
+
+{
+  "correction": {
+    "query": "Show me the empty desk, not the red notebook.",
+    "clip": "take2.mp4",
+    "second": 4.0
+  },
+  "actual_top": {
+    "clip": "take1.mp4",
+    "start": 2,
+    "end": 5,
+    "visual": "red notebook",
+    "speech": ""
+  },
+  "matching_target_windows": [
+    {
+      "clip": "take2.mp4",
+      "start": 4,
+      "end": 7,
+      "visual": "empty desk",
+      "speech": "start again"
+    }
+  ]
+}
+
+--- search.py ---
+"""Rank timestamped windows from a local video index."""
+import re
+
+
+def words(text):
+    return set(re.findall(r"\w+", text.lower()))
+
+
+def search(query, windows):
+    terms = words(query)
+    ranked = []
+    for window in windows:
+        matches = terms & words(window["visual"] + " " + window["speech"])
+        if matches:
+            ranked.append((len(matches), window))
+    ranked.sort(key=lambda match: match[0], reverse=True)
+    return [window for _, window in ranked]

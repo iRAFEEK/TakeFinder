@@ -1,0 +1,13 @@
+{
+  "invocation_id": "a4e61459-293d-4127-94d3-0e9189f776ba",
+  "task_id": "TF-001",
+  "role": "reviewer",
+  "context_version": "3.0.0",
+  "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+  "started_at": "2026-12-05T11:19:53.914843+00:00",
+  "status": "SUCCEEDED",
+  "provider": "codex",
+  "exit_code": 0,
+  "session_id": "01a245ee-982b-7fe3-9b22-a573d033fc03",
+  "finished_at": "2026-12-05T11:20:05.679390+00:00"
+}

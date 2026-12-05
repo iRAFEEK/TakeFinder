@@ -1,0 +1,13 @@
+{
+  "task": "TF-001",
+  "context_version": "3.0.0",
+  "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+  "task_hash": "7fa785899808d3dd995cce72d45e447ad1b20ac1a199267aaa57162841429ccc",
+  "attempt": 2,
+  "candidate_hash": "b0d1fe40be85d7f4a14024b56df3871996c0341a766b1dba90bc4a2306c6d656",
+  "review_hash": "0061de1fcbb6a2d5486eb5e3195b871e6be0fe54914e5eb17099eebe44f1c166",
+  "verification_hash": "764e9e15e43a381c0774f8affea0dd243e41b2ec0675469de364b48f518c35a5",
+  "patch": "attempts/2/candidate.diff",
+  "patch_sha256": "7b1bdd50fb13b2662735d544060a0397af242ad65cf603d7049046ea8666420e",
+  "destination": "human PR review"
+}

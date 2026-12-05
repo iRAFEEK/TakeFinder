@@ -1,0 +1,14 @@
+{
+  "plan": [
+    "For TF-001, revise the supplied proposal only in search.py. The baseline scores every query word as positive, so the excluded words red and notebook can tie the intended words empty and desk. Stable sorting then leaves the observed take1.mp4 window first.",
+    "Identify matched ASCII double-quoted spans across line breaks before detecting a trailing exclusion. Preserve every token from those spans for positive scoring and leave apostrophes to the existing tokenizer. Recognize one trailing object introduced by an unquoted comma followed by not, or an unquoted without, after a positive description.",
+    "Remove the recognized exclusion from positive scoring. Reject a window when its visual description contains all meaningful tokens of the excluded object. Score remaining windows by positive token overlap across visual description and speech, preserving input order on ties. Use the baseline scoring path for queries without a supported contrast."
+  ],
+  "acceptance": [
+    "The frozen editor query returns take2.mp4 first with a start within two seconds of 4 seconds, inclusive.",
+    "Both supported exclusion forms keep the positive description searchable and exclude a window that visually contains the full excluded object. A partial visual match or a speech-only mention of that object does not itself exclude a window.",
+    "Matched ASCII double-quoted speech keeps its words positive, including negation words and words after a newline. An exclusion following the closing quote still works. Apostrophes retain baseline tokenization and do not delimit speech.",
+    "Plain queries preserve baseline token-overlap rankings and stable tie order. The search(query, windows) signature and ranked-window return shape are preserved, and the candidate changes only search.py.",
+    "QA runs the original evaluator on the exact independently approved candidate in isolation. All frozen regression and verifier-only held-out cases return the expected clip first within two seconds of the expected start, inclusive. The runner records the candidate identity, independent approval and executed test results."
+  ]
+}

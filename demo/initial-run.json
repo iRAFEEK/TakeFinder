@@ -1,0 +1,586 @@
+{
+  "task": {
+    "id": "TF-001",
+    "kind": "search-correction",
+    "title": "Repair a reported search miss",
+    "base": "b2959b682a942768f2d33168ae350322c961f3ff",
+    "correction": "demo/correction.json",
+    "heldout": "demo/heldout.json",
+    "allowed_paths": [
+      "search.py"
+    ],
+    "depends_on": [],
+    "max_attempts": 3
+  },
+  "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+  "status": "BLOCKED",
+  "messages": [
+    {
+      "id": 1,
+      "time": "2026-12-05T11:12:56.210029+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "INTAKE",
+      "from": "backlog",
+      "to": "orchestrator",
+      "attempt": 1,
+      "phase": "planner",
+      "summary": "Repair a reported search miss",
+      "artifacts": []
+    },
+    {
+      "id": 2,
+      "time": "2026-12-05T11:12:56.232493+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "planner",
+      "attempt": 1,
+      "phase": "planner",
+      "summary": "Preflight checked context, dependency and scope",
+      "artifacts": []
+    },
+    {
+      "id": 3,
+      "time": "2026-12-05T11:12:56.233653+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "TASK_ASSIGNMENT",
+      "from": "orchestrator",
+      "to": "planner",
+      "attempt": 1,
+      "phase": "planner",
+      "summary": "Repair a reported search miss",
+      "artifacts": []
+    },
+    {
+      "id": 4,
+      "time": "2026-12-05T11:13:06.064677+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "orchestrator",
+      "attempt": 1,
+      "phase": "planner",
+      "summary": "planner returned a valid handoff",
+      "artifacts": [
+        "planner/handoff.json"
+      ]
+    },
+    {
+      "id": 5,
+      "time": "2026-12-05T11:13:06.086557+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "engineer",
+      "attempt": 1,
+      "phase": "engineer",
+      "summary": "Preflight checked context, dependency and scope",
+      "artifacts": []
+    },
+    {
+      "id": 6,
+      "time": "2026-12-05T11:13:06.088514+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "TASK_ASSIGNMENT",
+      "from": "orchestrator",
+      "to": "engineer",
+      "attempt": 1,
+      "phase": "engineer",
+      "summary": "Repair a reported search miss",
+      "artifacts": []
+    },
+    {
+      "id": 7,
+      "time": "2026-12-05T11:13:18.912567+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "orchestrator",
+      "attempt": 1,
+      "phase": "engineer",
+      "summary": "engineer returned a valid handoff",
+      "artifacts": [
+        "attempts/1/engineer/handoff.json"
+      ]
+    },
+    {
+      "id": 8,
+      "time": "2026-12-05T11:13:18.932286+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "reviewer",
+      "attempt": 1,
+      "phase": "reviewer",
+      "summary": "Preflight checked context, dependency and scope",
+      "artifacts": []
+    },
+    {
+      "id": 9,
+      "time": "2026-12-05T11:13:18.934427+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "TASK_ASSIGNMENT",
+      "from": "orchestrator",
+      "to": "reviewer",
+      "attempt": 1,
+      "phase": "reviewer",
+      "summary": "Repair a reported search miss",
+      "artifacts": []
+    },
+    {
+      "id": 10,
+      "time": "2026-12-05T11:13:27.076111+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "orchestrator",
+      "attempt": 1,
+      "phase": "reviewer",
+      "summary": "reviewer returned a valid handoff",
+      "artifacts": [
+        "attempts/1/reviewer/handoff.json"
+      ]
+    },
+    {
+      "id": 11,
+      "time": "2026-12-05T11:13:27.078110+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "REVIEW",
+      "from": "reviewer",
+      "to": "orchestrator",
+      "attempt": 1,
+      "phase": "reviewer",
+      "summary": "REQUEST_CHANGES",
+      "artifacts": []
+    },
+    {
+      "id": 12,
+      "time": "2026-12-05T11:13:27.081253+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "CHANGES_REQUESTED",
+      "from": "orchestrator",
+      "to": "engineer",
+      "attempt": 1,
+      "phase": "reviewer",
+      "summary": "The regex treats every standalone “not” as the start of an exclusion, which breaks ordinary speech searches. Query “not today” against a single window with visual “hallway” and speech “not today”. The original search returns the window, while the candidate strips the entire query and returns no results. Restrict stripping to clauses identified as explicit exclusions so quoted or ordinary speech remains searchable.",
+      "artifacts": []
+    },
+    {
+      "id": 13,
+      "time": "2026-12-05T11:13:27.092936+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "engineer",
+      "attempt": 2,
+      "phase": "engineer",
+      "summary": "Preflight checked context, dependency and scope",
+      "artifacts": []
+    },
+    {
+      "id": 14,
+      "time": "2026-12-05T11:13:27.094988+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "TASK_ASSIGNMENT",
+      "from": "orchestrator",
+      "to": "engineer",
+      "attempt": 2,
+      "phase": "engineer",
+      "summary": "Repair a reported search miss",
+      "artifacts": []
+    },
+    {
+      "id": 15,
+      "time": "2026-12-05T11:13:42.783007+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "orchestrator",
+      "attempt": 2,
+      "phase": "engineer",
+      "summary": "engineer returned a valid handoff",
+      "artifacts": [
+        "attempts/2/engineer/handoff.json"
+      ]
+    },
+    {
+      "id": 16,
+      "time": "2026-12-05T11:13:42.802127+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "reviewer",
+      "attempt": 2,
+      "phase": "reviewer",
+      "summary": "Preflight checked context, dependency and scope",
+      "artifacts": []
+    },
+    {
+      "id": 17,
+      "time": "2026-12-05T11:13:42.804469+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "TASK_ASSIGNMENT",
+      "from": "orchestrator",
+      "to": "reviewer",
+      "attempt": 2,
+      "phase": "reviewer",
+      "summary": "Repair a reported search miss",
+      "artifacts": []
+    },
+    {
+      "id": 18,
+      "time": "2026-12-05T11:13:54.462186+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "orchestrator",
+      "attempt": 2,
+      "phase": "reviewer",
+      "summary": "reviewer returned a valid handoff",
+      "artifacts": [
+        "attempts/2/reviewer/handoff.json"
+      ]
+    },
+    {
+      "id": 19,
+      "time": "2026-12-05T11:13:54.464298+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "REVIEW",
+      "from": "reviewer",
+      "to": "orchestrator",
+      "attempt": 2,
+      "phase": "reviewer",
+      "summary": "REQUEST_CHANGES",
+      "artifacts": []
+    },
+    {
+      "id": 20,
+      "time": "2026-12-05T11:13:54.467519+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "CHANGES_REQUESTED",
+      "from": "orchestrator",
+      "to": "engineer",
+      "attempt": 2,
+      "phase": "reviewer",
+      "summary": "In `search.py`, the exclusion pattern consumes later positive clauses when there is no intervening punctuation. For `Show me an empty desk, not a red notebook but with a blue lamp`, pass two windows in this order with empty speech and visuals `empty desk` and `empty desk with a blue lamp`. The pattern strips everything from the comma through `lamp`, so both windows tie and the plain desk ranks first. End the exclusion at the positive `but with` clause so `blue lamp` contributes to ranking.",
+      "artifacts": []
+    },
+    {
+      "id": 21,
+      "time": "2026-12-05T11:13:54.478983+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "engineer",
+      "attempt": 3,
+      "phase": "engineer",
+      "summary": "Preflight checked context, dependency and scope",
+      "artifacts": []
+    },
+    {
+      "id": 22,
+      "time": "2026-12-05T11:13:54.481109+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "TASK_ASSIGNMENT",
+      "from": "orchestrator",
+      "to": "engineer",
+      "attempt": 3,
+      "phase": "engineer",
+      "summary": "Repair a reported search miss",
+      "artifacts": []
+    },
+    {
+      "id": 23,
+      "time": "2026-12-05T11:14:08.261310+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "orchestrator",
+      "attempt": 3,
+      "phase": "engineer",
+      "summary": "engineer returned a valid handoff",
+      "artifacts": [
+        "attempts/3/engineer/handoff.json"
+      ]
+    },
+    {
+      "id": 24,
+      "time": "2026-12-05T11:14:08.281134+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "reviewer",
+      "attempt": 3,
+      "phase": "reviewer",
+      "summary": "Preflight checked context, dependency and scope",
+      "artifacts": []
+    },
+    {
+      "id": 25,
+      "time": "2026-12-05T11:14:08.283608+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "TASK_ASSIGNMENT",
+      "from": "orchestrator",
+      "to": "reviewer",
+      "attempt": 3,
+      "phase": "reviewer",
+      "summary": "Repair a reported search miss",
+      "artifacts": []
+    },
+    {
+      "id": 26,
+      "time": "2026-12-05T11:14:19.375672+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "orchestrator",
+      "attempt": 3,
+      "phase": "reviewer",
+      "summary": "reviewer returned a valid handoff",
+      "artifacts": [
+        "attempts/3/reviewer/handoff.json"
+      ]
+    },
+    {
+      "id": 27,
+      "time": "2026-12-05T11:14:19.378420+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "REVIEW",
+      "from": "reviewer",
+      "to": "orchestrator",
+      "attempt": 3,
+      "phase": "reviewer",
+      "summary": "REQUEST_CHANGES",
+      "artifacts": []
+    },
+    {
+      "id": 28,
+      "time": "2026-12-05T11:14:19.381687+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+      "type": "ESCALATION",
+      "from": "orchestrator",
+      "to": "owner",
+      "attempt": 3,
+      "phase": "done",
+      "summary": "Attempt limit reached",
+      "artifacts": [
+        "In search.py, QUERY_CLAUSE ends the exclusion at the first comma, so later items in a negated list count as positive matches. For `Show me the empty desk, not the red notebook, the blue folder, or the green binder.`, pass a window with visual text `blue folder` before a window with visual text `empty desk`, both with empty speech. Each scores two matches, so stable sorting puts the excluded folder first. Keep comma-separated items under the exclusion when they belong to the same list."
+      ]
+    }
+  ],
+  "handoffs": [
+    {
+      "stage": "attempts/1/engineer",
+      "invocation": {
+        "invocation_id": "390ccf93-4976-4f38-9e1f-5f942a19955b",
+        "task_id": "TF-001",
+        "role": "engineer",
+        "context_version": "3.0.0",
+        "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+        "started_at": "2026-12-05T11:13:06.091591+00:00",
+        "status": "SUCCEEDED",
+        "provider": "codex",
+        "exit_code": 0,
+        "session_id": "01a245e8-5f1b-7b81-8086-a18b782b7679",
+        "finished_at": "2026-12-05T11:13:18.895304+00:00"
+      },
+      "result": {
+        "source": "\"\"\"Rank timestamped windows from a local video index.\"\"\"\nimport re\n\n\nNEGATED_CLAUSE = re.compile(r\"\\bnot\\b(?!\\s+only\\b)[^,.;:!?]*\", re.IGNORECASE)\n\n\ndef words(text):\n    return set(re.findall(r\"\\w+\", text.lower()))\n\n\ndef search(query, windows):\n    terms = words(NEGATED_CLAUSE.sub(\" \", query))\n    ranked = []\n    for window in windows:\n        matches = terms & words(window[\"visual\"] + \" \" + window[\"speech\"])\n        if matches:\n            ranked.append((len(matches), window))\n    ranked.sort(key=lambda match: match[0], reverse=True)\n    return [window for _, window in ranked]\n",
+        "summary": "TF-001 removes explicit clauses introduced by “not” from the query before scoring, preserving “not only” phrasing. This keeps “red notebook” from contributing to the reported query’s score while preserving visual and speech matching, the return format, and stable tie ordering. QA has yet to run."
+      }
+    },
+    {
+      "stage": "attempts/1/reviewer",
+      "invocation": {
+        "invocation_id": "e84b166c-f151-4180-ac9b-3ffcd5cdef11",
+        "task_id": "TF-001",
+        "role": "reviewer",
+        "context_version": "3.0.0",
+        "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+        "started_at": "2026-12-05T11:13:18.938504+00:00",
+        "status": "SUCCEEDED",
+        "provider": "codex",
+        "exit_code": 0,
+        "session_id": "01a245e8-9146-75e2-9c05-f8c5f8372c40",
+        "finished_at": "2026-12-05T11:13:27.061730+00:00"
+      },
+      "result": {
+        "verdict": "REQUEST_CHANGES",
+        "findings": [
+          "The regex treats every standalone “not” as the start of an exclusion, which breaks ordinary speech searches. Query “not today” against a single window with visual “hallway” and speech “not today”. The original search returns the window, while the candidate strips the entire query and returns no results. Restrict stripping to clauses identified as explicit exclusions so quoted or ordinary speech remains searchable."
+        ],
+        "rationale": "The candidate removes the rejected notebook terms from the reported query and keeps the existing ranking logic. Its clause detection changes ordinary speech matching beyond the work order. This review is based on the supplied source. QA has yet to run."
+      }
+    },
+    {
+      "stage": "attempts/2/engineer",
+      "invocation": {
+        "invocation_id": "e58c6572-53be-4c02-ac5a-a7056ccccc0f",
+        "task_id": "TF-001",
+        "role": "engineer",
+        "context_version": "3.0.0",
+        "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+        "started_at": "2026-12-05T11:13:27.098341+00:00",
+        "status": "SUCCEEDED",
+        "provider": "codex",
+        "exit_code": 0,
+        "session_id": "01a245e8-b180-7203-ae81-63f534228bdb",
+        "finished_at": "2026-12-05T11:13:42.756111+00:00"
+      },
+      "result": {
+        "source": "\"\"\"Rank timestamped windows from a local video index.\"\"\"\nimport re\n\n\nQUOTED_TEXT = r'''\"[^\"\\n]*\"|“[^”\\n]*”|(?<!\\w)'[^'\\n]*'(?!\\w)|‘[^’\\n]*’'''\nQUERY_CLAUSE = re.compile(\n    rf\"(?P<quoted>{QUOTED_TEXT})\"\n    rf\"|(?:[,;—–]\\s*(?:but\\s+)?|\\bbut\\s+)\"\n    rf\"\\bnot\\s+(?!\\s*only\\b)(?:{QUOTED_TEXT}|[^,.;:!?—–])*\",\n    re.IGNORECASE,\n)\n\n\ndef words(text):\n    return set(re.findall(r\"\\w+\", text.lower()))\n\n\ndef search(query, windows):\n    terms = words(QUERY_CLAUSE.sub(lambda match: match.group('quoted') or ' ', query))\n    ranked = []\n    for window in windows:\n        matches = terms & words(window[\"visual\"] + \" \" + window[\"speech\"])\n        if matches:\n            ranked.append((len(matches), window))\n    ranked.sort(key=lambda match: match[0], reverse=True)\n    return [window for _, window in ranked]\n",
+        "summary": "TF-001 removes explicit contrastive clauses from positive scoring when introduced by a comma, semicolon, dash, or “but not.” Ordinary speech queries such as “not today,” quoted phrases, and “not only” remain searchable. Visual and speech matching and stable tie order are preserved. Verification is pending with QA."
+      }
+    },
+    {
+      "stage": "attempts/2/reviewer",
+      "invocation": {
+        "invocation_id": "b4a7aea3-e2e2-41f4-ac62-1aeac352d288",
+        "task_id": "TF-001",
+        "role": "reviewer",
+        "context_version": "3.0.0",
+        "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+        "started_at": "2026-12-05T11:13:42.808388+00:00",
+        "status": "SUCCEEDED",
+        "provider": "codex",
+        "exit_code": 0,
+        "session_id": "01a245e8-ee7e-7752-bfa9-23d6658f62cf",
+        "finished_at": "2026-12-05T11:13:54.432626+00:00"
+      },
+      "result": {
+        "verdict": "REQUEST_CHANGES",
+        "findings": [
+          "In `search.py`, the exclusion pattern consumes later positive clauses when there is no intervening punctuation. For `Show me an empty desk, not a red notebook but with a blue lamp`, pass two windows in this order with empty speech and visuals `empty desk` and `empty desk with a blue lamp`. The pattern strips everything from the comma through `lamp`, so both windows tie and the plain desk ranks first. End the exclusion at the positive `but with` clause so `blue lamp` contributes to ranking."
+        ],
+        "rationale": "The candidate fixes the reported notebook tie by removing the rejected terms from positive scoring. It also drops affirmative terms in the same contrastive query, which can put the wrong window first."
+      }
+    },
+    {
+      "stage": "attempts/3/engineer",
+      "invocation": {
+        "invocation_id": "eb1ef678-87da-4817-9d6c-0be62d5493b7",
+        "task_id": "TF-001",
+        "role": "engineer",
+        "context_version": "3.0.0",
+        "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+        "started_at": "2026-12-05T11:13:54.484990+00:00",
+        "status": "SUCCEEDED",
+        "provider": "codex",
+        "exit_code": 0,
+        "session_id": "01a245e9-1c1f-7ed0-ad94-dc59cc8d2de5",
+        "finished_at": "2026-12-05T11:14:08.234002+00:00"
+      },
+      "result": {
+        "source": "\"\"\"Rank timestamped windows from a local video index.\"\"\"\nimport re\n\n\nQUOTED_TEXT = r'''\"[^\"\\n]*\"|“[^”\\n]*”|(?<!\\w)'[^'\\n]*'(?!\\w)|‘[^’\\n]*’'''\nQUERY_CLAUSE = re.compile(\n    rf\"(?P<quoted>{QUOTED_TEXT})\"\n    rf\"|(?:[,;—–]\\s*(?:but\\s+)?|\\bbut\\s+)\"\n    rf\"\\bnot\\s+(?!\\s*only\\b)\"\n    rf\"(?:{QUOTED_TEXT}|(?!\\bbut\\s+)[^,.;:!?—–])*\",\n    re.IGNORECASE,\n)\n\n\ndef words(text):\n    return set(re.findall(r\"\\w+\", text.lower()))\n\n\ndef search(query, windows):\n    positive_query = QUERY_CLAUSE.sub(lambda match: match.group(\"quoted\") or \" \", query)\n    terms = words(positive_query)\n    ranked = []\n    for window in windows:\n        matches = terms & words(window[\"visual\"] + \" \" + window[\"speech\"])\n        if matches:\n            ranked.append((len(matches), window))\n    ranked.sort(key=lambda match: match[0], reverse=True)\n    return [window for _, window in ranked]\n",
+        "summary": "TF-001 ends a negated clause at an unquoted ‘but’, so ‘but with a blue lamp’ contributes to the score and ranks the lamp window above the plain desk. The candidate preserves visual and speech matching and stable tie order."
+      }
+    },
+    {
+      "stage": "attempts/3/reviewer",
+      "invocation": {
+        "invocation_id": "e4325384-6c97-4dc4-b6be-217a9db062f2",
+        "task_id": "TF-001",
+        "role": "reviewer",
+        "context_version": "3.0.0",
+        "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+        "started_at": "2026-12-05T11:14:08.288233+00:00",
+        "status": "SUCCEEDED",
+        "provider": "codex",
+        "exit_code": 0,
+        "session_id": "01a245e9-5205-7570-9b5e-31cd96e0af7c",
+        "finished_at": "2026-12-05T11:14:19.350236+00:00"
+      },
+      "result": {
+        "verdict": "REQUEST_CHANGES",
+        "findings": [
+          "In search.py, QUERY_CLAUSE ends the exclusion at the first comma, so later items in a negated list count as positive matches. For `Show me the empty desk, not the red notebook, the blue folder, or the green binder.`, pass a window with visual text `blue folder` before a window with visual text `empty desk`, both with empty speech. Each scores two matches, so stable sorting puts the excluded folder first. Keep comma-separated items under the exclusion when they belong to the same list."
+        ],
+        "rationale": "The candidate fixes the supplied miss by removing `red notebook` from the positive terms. The same ranking failure persists when an explicit exclusion names multiple objects in a comma-separated list."
+      }
+    },
+    {
+      "stage": "planner",
+      "invocation": {
+        "invocation_id": "74ad9c1d-6b49-46b0-a331-bcc963d71678",
+        "task_id": "TF-001",
+        "role": "planner",
+        "context_version": "3.0.0",
+        "context_hash": "861143419b38fb5c375a3cbf7c0a30544081980f1cc2c712527127d73a59143d",
+        "started_at": "2026-12-05T11:12:56.237146+00:00",
+        "status": "SUCCEEDED",
+        "provider": "codex",
+        "exit_code": 0,
+        "session_id": "01a245e8-38af-7a21-b946-191e62a6ca26",
+        "finished_at": "2026-12-05T11:13:06.047316+00:00"
+      },
+      "result": {
+        "plan": [
+          "For TF-001, change only search.py. The current scorer gives “red notebook” and “empty desk” two matches each because it treats words after “not” as positive evidence. A tie can therefore put the rejected notebook first.",
+          "Recognize explicit contrastive clauses such as “empty desk, not the red notebook” and keep their negated terms out of the positive match score. Preserve the existing visual and speech matching, ranked-window return format, and stable tie order for ordinary queries."
+        ],
+        "acceptance": [
+          "For the supplied editor query, the top result is take2.mp4 with a start time within two seconds of 4 seconds, inclusive.",
+          "The correction uses query wording and indexed text. The implementation contains no special cases for fixture queries, filenames, or timestamps.",
+          "QA runs the original evaluator on the isolated candidate. Every frozen regression case and the QA-only held-out rewording must return the expected clip first, with a start time within two seconds of its frozen expected time, inclusive.",
+          "The release handoff identifies the exact candidate that received independent approval and passed QA."
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "verdict": "APPROVE",
+  "findings": [],
+  "rationale": "The candidate removes the excluded object from positive scoring and checks for all of its meaningful terms in the visual description. Matched double-quoted speech stays positive across newlines, and apostrophes keep baseline tokenization. Queries without a supported trailing exclusion retain baseline scoring and stable tie order, including the supplied example with extra whitespace before “only.” The proposal changes only search.py and preserves the search API. The exact candidate is ready for QA to run the frozen regression and held-out checks."
+}

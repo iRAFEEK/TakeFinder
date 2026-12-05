@@ -1,0 +1,13 @@
+{
+  "invocation_id": "bd367765-1963-48cc-bfa1-5bec891ffbde",
+  "task_id": "TF-001",
+  "role": "planner",
+  "context_version": "3.0.0",
+  "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+  "started_at": "2026-12-05T11:19:23.608649+00:00",
+  "status": "SUCCEEDED",
+  "provider": "codex",
+  "exit_code": 0,
+  "session_id": "01a245ee-21d8-7781-8ed5-70c217754dad",
+  "finished_at": "2026-12-05T11:19:36.781074+00:00"
+}

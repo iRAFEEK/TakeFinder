@@ -1,0 +1,11 @@
+{
+  "input_hash": "184cfaa362274c1133c1cba21175fcdfdaf382cd4f1e9b28ccf387d288ed1f7b",
+  "result_hash": "0061de1fcbb6a2d5486eb5e3195b871e6be0fe54914e5eb17099eebe44f1c166",
+  "result": {
+    "verdict": "APPROVE",
+    "findings": [],
+    "rationale": "The candidate removes the excluded object from positive scoring and checks for all of its meaningful terms in the visual description. Matched double-quoted speech stays positive across newlines, and apostrophes keep baseline tokenization. Queries without a supported trailing exclusion retain baseline scoring and stable tie order, including the supplied example with extra whitespace before “only.” The proposal changes only search.py and preserves the search API. The exact candidate is ready for QA to run the frozen regression and held-out checks."
+  },
+  "invocation": "attempts/2/reviewer/call-fae8e5f0672c",
+  "session": "01a245ee-fee0-7d22-b1ea-117d5c403ba3"
+}

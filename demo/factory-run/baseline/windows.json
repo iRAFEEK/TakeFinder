@@ -1,0 +1,5 @@
+[
+  {"clip":"take1.mp4","start":2,"end":5,"visual":"red notebook","speech":""},
+  {"clip":"take2.mp4","start":4,"end":7,"visual":"empty desk","speech":"start again"},
+  {"clip":"take1.mp4","start":12,"end":15,"visual":"red notebook","speech":"start again"}
+]

@@ -1,0 +1,18 @@
+{
+  "context_version": "3.0.0",
+  "tasks": [
+    {
+      "id": "TF-001",
+      "kind": "search-correction",
+      "title": "Repair a reported search miss",
+      "base": "b2959b682a942768f2d33168ae350322c961f3ff",
+      "proposal_ref": "9839902fbf745a2db57f6b481d528dc0479df10e",
+      "instructions": "Review and develop the pinned PR proposal for one explicitly excluded visual object. Support a positive description followed by a trailing exclusion, such as comma + not + object or without + object. In this small grammar, matched ASCII double quotes delimit literal speech; keep everything inside those spans as positive search words, including newlines and negation words. Single quotes are ordinary apostrophes, never speech delimiters. Plain queries that do not express this contrast keep baseline token-overlap ranking and stable order. Multiple excluded objects, nested grammar and inferring an author's intent from ambiguous unquoted speech are outside this work order. Do not add a single-quote parser. Run all the original fixed acceptance and holdout checks.",
+      "correction": "demo/correction.json",
+      "heldout": "demo/heldout.json",
+      "allowed_paths": ["search.py"],
+      "depends_on": [],
+      "max_attempts": 3
+    }
+  ]
+}

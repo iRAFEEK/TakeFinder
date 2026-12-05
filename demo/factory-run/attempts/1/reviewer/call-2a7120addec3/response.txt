@@ -1,0 +1,7 @@
+{
+  "verdict": "REQUEST_CHANGES",
+  "findings": [
+    "The `, not` pattern can misread `desk, not  only a notebook` as an exclusion. With two spaces after `not`, `\\s+` backtracks and lets `(?!only\\b)` succeed while the next character is still a space. A window with visual `desk` and speech `only a notebook` ranks below a window with visual `desk only notebook` under the candidate, reversing their baseline order. Move the guard ahead of the whitespace match and have it check for `\\s+only\\b` so the plain query keeps its baseline ranking."
+  ],
+  "rationale": "The candidate addresses the reported miss and preserves quoted speech across line breaks by inspection. The whitespace bug breaks the work order’s plain-query ranking requirement. QA verification remains pending."
+}

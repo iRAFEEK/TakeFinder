@@ -1,0 +1,341 @@
+{
+  "task": {
+    "id": "TF-001",
+    "kind": "search-correction",
+    "title": "Repair a reported search miss",
+    "base": "b2959b682a942768f2d33168ae350322c961f3ff",
+    "proposal_ref": "9839902fbf745a2db57f6b481d528dc0479df10e",
+    "instructions": "Review and develop the pinned PR proposal for one explicitly excluded visual object. Support a positive description followed by a trailing exclusion, such as comma + not + object or without + object. In this small grammar, matched ASCII double quotes delimit literal speech; keep everything inside those spans as positive search words, including newlines and negation words. Single quotes are ordinary apostrophes, never speech delimiters. Plain queries that do not express this contrast keep baseline token-overlap ranking and stable order. Multiple excluded objects, nested grammar and inferring an author's intent from ambiguous unquoted speech are outside this work order. Do not add a single-quote parser. Run all the original fixed acceptance and holdout checks.",
+    "correction": "demo/correction.json",
+    "heldout": "demo/heldout.json",
+    "allowed_paths": [
+      "search.py"
+    ],
+    "depends_on": [],
+    "max_attempts": 3
+  },
+  "task_hash": "7fa785899808d3dd995cce72d45e447ad1b20ac1a199267aaa57162841429ccc",
+  "queued": true,
+  "context_version": "3.0.0",
+  "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+  "baseline_hash": "5622a3460d9f7884ad44855786f61e439e0e85cee9db62827fe9d0590222a0ce",
+  "phase": "done",
+  "status": "READY_FOR_PR",
+  "attempt": 2,
+  "feedback": [
+    "The `, not` pattern can misread `desk, not  only a notebook` as an exclusion. With two spaces after `not`, `\\s+` backtracks and lets `(?!only\\b)` succeed while the next character is still a space. A window with visual `desk` and speech `only a notebook` ranks below a window with visual `desk only notebook` under the candidate, reversing their baseline order. Move the guard ahead of the whitespace match and have it check for `\\s+only\\b` so the plain query keeps its baseline ranking."
+  ],
+  "messages": [
+    {
+      "id": 1,
+      "time": "2026-12-05T11:19:23.532237+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "INTAKE",
+      "from": "backlog",
+      "to": "orchestrator",
+      "attempt": 1,
+      "phase": "planner",
+      "summary": "Repair a reported search miss",
+      "artifacts": []
+    },
+    {
+      "id": 2,
+      "time": "2026-12-05T11:19:23.603162+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "planner",
+      "attempt": 1,
+      "phase": "planner",
+      "summary": "Preflight checked context, dependency and scope",
+      "artifacts": []
+    },
+    {
+      "id": 3,
+      "time": "2026-12-05T11:19:23.606166+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "TASK_ASSIGNMENT",
+      "from": "orchestrator",
+      "to": "planner",
+      "attempt": 1,
+      "phase": "planner",
+      "summary": "Repair a reported search miss",
+      "artifacts": []
+    },
+    {
+      "id": 4,
+      "time": "2026-12-05T11:19:36.835928+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "orchestrator",
+      "attempt": 1,
+      "phase": "planner",
+      "summary": "planner returned a valid handoff",
+      "artifacts": [
+        "planner/handoff.json"
+      ]
+    },
+    {
+      "id": 5,
+      "time": "2026-12-05T11:19:36.897243+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "engineer",
+      "attempt": 1,
+      "phase": "engineer",
+      "summary": "Preflight checked context, dependency and scope",
+      "artifacts": []
+    },
+    {
+      "id": 6,
+      "time": "2026-12-05T11:19:36.899245+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "TASK_ASSIGNMENT",
+      "from": "orchestrator",
+      "to": "engineer",
+      "attempt": 1,
+      "phase": "engineer",
+      "summary": "Repair a reported search miss",
+      "artifacts": []
+    },
+    {
+      "id": 7,
+      "time": "2026-12-05T11:19:53.848521+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "orchestrator",
+      "attempt": 1,
+      "phase": "engineer",
+      "summary": "engineer returned a valid handoff",
+      "artifacts": [
+        "attempts/1/engineer/handoff.json"
+      ]
+    },
+    {
+      "id": 8,
+      "time": "2026-12-05T11:19:53.908222+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "reviewer",
+      "attempt": 1,
+      "phase": "reviewer",
+      "summary": "Preflight checked context, dependency and scope",
+      "artifacts": []
+    },
+    {
+      "id": 9,
+      "time": "2026-12-05T11:19:53.910226+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "TASK_ASSIGNMENT",
+      "from": "orchestrator",
+      "to": "reviewer",
+      "attempt": 1,
+      "phase": "reviewer",
+      "summary": "Repair a reported search miss",
+      "artifacts": []
+    },
+    {
+      "id": 10,
+      "time": "2026-12-05T11:20:05.731761+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "orchestrator",
+      "attempt": 1,
+      "phase": "reviewer",
+      "summary": "reviewer returned a valid handoff",
+      "artifacts": [
+        "attempts/1/reviewer/handoff.json"
+      ]
+    },
+    {
+      "id": 11,
+      "time": "2026-12-05T11:20:05.733759+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "REVIEW",
+      "from": "reviewer",
+      "to": "orchestrator",
+      "attempt": 1,
+      "phase": "reviewer",
+      "summary": "REQUEST_CHANGES",
+      "artifacts": []
+    },
+    {
+      "id": 12,
+      "time": "2026-12-05T11:20:05.737039+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "CHANGES_REQUESTED",
+      "from": "orchestrator",
+      "to": "engineer",
+      "attempt": 1,
+      "phase": "reviewer",
+      "summary": "The `, not` pattern can misread `desk, not  only a notebook` as an exclusion. With two spaces after `not`, `\\s+` backtracks and lets `(?!only\\b)` succeed while the next character is still a space. A window with visual `desk` and speech `only a notebook` ranks below a window with visual `desk only notebook` under the candidate, reversing their baseline order. Move the guard ahead of the whitespace match and have it check for `\\s+only\\b` so the plain query keeps its baseline ranking.",
+      "artifacts": []
+    },
+    {
+      "id": 13,
+      "time": "2026-12-05T11:20:05.792807+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "engineer",
+      "attempt": 2,
+      "phase": "engineer",
+      "summary": "Preflight checked context, dependency and scope",
+      "artifacts": []
+    },
+    {
+      "id": 14,
+      "time": "2026-12-05T11:20:05.795793+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "TASK_ASSIGNMENT",
+      "from": "orchestrator",
+      "to": "engineer",
+      "attempt": 2,
+      "phase": "engineer",
+      "summary": "Repair a reported search miss",
+      "artifacts": []
+    },
+    {
+      "id": 15,
+      "time": "2026-12-05T11:20:20.138331+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "orchestrator",
+      "attempt": 2,
+      "phase": "engineer",
+      "summary": "engineer returned a valid handoff",
+      "artifacts": [
+        "attempts/2/engineer/handoff.json"
+      ]
+    },
+    {
+      "id": 16,
+      "time": "2026-12-05T11:20:20.197950+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "reviewer",
+      "attempt": 2,
+      "phase": "reviewer",
+      "summary": "Preflight checked context, dependency and scope",
+      "artifacts": []
+    },
+    {
+      "id": 17,
+      "time": "2026-12-05T11:20:20.201460+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "TASK_ASSIGNMENT",
+      "from": "orchestrator",
+      "to": "reviewer",
+      "attempt": 2,
+      "phase": "reviewer",
+      "summary": "Repair a reported search miss",
+      "artifacts": []
+    },
+    {
+      "id": 18,
+      "time": "2026-12-05T11:20:29.599292+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "GUARDIAN_PASS",
+      "from": "guardian",
+      "to": "orchestrator",
+      "attempt": 2,
+      "phase": "reviewer",
+      "summary": "reviewer returned a valid handoff",
+      "artifacts": [
+        "attempts/2/reviewer/handoff.json"
+      ]
+    },
+    {
+      "id": 19,
+      "time": "2026-12-05T11:20:29.601875+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "REVIEW",
+      "from": "reviewer",
+      "to": "orchestrator",
+      "attempt": 2,
+      "phase": "reviewer",
+      "summary": "APPROVE",
+      "artifacts": []
+    },
+    {
+      "id": 20,
+      "time": "2026-12-05T11:20:30.654159+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "TEST_RESULT",
+      "from": "qa",
+      "to": "orchestrator",
+      "attempt": 2,
+      "phase": "qa",
+      "summary": "PASS",
+      "artifacts": [
+        "attempts/2/verification.json"
+      ]
+    },
+    {
+      "id": 21,
+      "time": "2026-12-05T11:20:30.682789+00:00",
+      "task": "TF-001",
+      "context_version": "3.0.0",
+      "context_hash": "55d3f2f8bad5030540acaaf855bf178cdc597ec083dd54365cfb9c423b656482",
+      "type": "RELEASE_HANDOFF",
+      "from": "orchestrator",
+      "to": "owner",
+      "attempt": 2,
+      "phase": "done",
+      "summary": "Independently approved and tested candidate ready for PR",
+      "artifacts": [
+        "release.json",
+        "attempts/2/candidate.diff"
+      ]
+    }
+  ],
+  "candidate_hash": "b0d1fe40be85d7f4a14024b56df3871996c0341a766b1dba90bc4a2306c6d656",
+  "review_hash": "0061de1fcbb6a2d5486eb5e3195b871e6be0fe54914e5eb17099eebe44f1c166"
+}

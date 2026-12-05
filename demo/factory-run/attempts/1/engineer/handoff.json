@@ -1,0 +1,10 @@
+{
+  "input_hash": "5ef5bb21915b5b82f8344810898bccb15ca6a8c6e93899aa8c0c5f391d2ee4b6",
+  "result_hash": "b568effb3284d2563cd7a33c2ce1d52aa370e2a88211c6b8d5c78c42c0df87eb",
+  "result": {
+    "source": "\"\"\"Rank timestamped windows from a local video index.\"\"\"\nimport re\n\n\n_QUOTED_SPEECH = re.compile(r'\"[^\"]*\"')\n_TRAILING_EXCLUSION = re.compile(\n    r'(?:,\\s*not\\s+(?!only\\b)|\\bwithout\\s+)'\n    r'([^,;.!?\"]+?)[.!?]*\\s*$',\n    re.IGNORECASE,\n)\n_ARTICLES = {\"a\", \"an\", \"the\"}\n\n\ndef words(text):\n    return set(re.findall(r\"\\w+\", text.lower()))\n\n\ndef search(query, windows):\n    terms = words(query)\n    excluded = set()\n    # Keep offsets aligned with the original query and block matches across speech.\n    masked_query = _QUOTED_SPEECH.sub(\n        lambda match: '\"' * len(match.group()), query\n    )\n    exclusion = _TRAILING_EXCLUSION.search(masked_query)\n    if exclusion:\n        positive = words(query[:exclusion.start()])\n        object_terms = words(exclusion.group(1)) - _ARTICLES\n        if positive and object_terms:\n            terms = positive\n            excluded = object_terms\n\n    ranked = []\n    for window in windows:\n        if excluded and excluded <= words(window[\"visual\"]):\n            continue\n        matches = terms & words(window[\"visual\"] + \" \" + window[\"speech\"])\n        if matches:\n            ranked.append((len(matches), window))\n    ranked.sort(key=lambda match: match[0], reverse=True)\n    return [window for _, window in ranked]\n",
+    "summary": "TF-001 recognizes a single trailing exclusion introduced by `, not` or `without`. It filters windows whose visual description contains every excluded object token, ignoring articles. Matched double-quoted speech stays positive across line breaks, and plain queries retain baseline scoring and tie order. The original acceptance and held-out checks remain pending with the verifier."
+  },
+  "invocation": "attempts/1/engineer/call-c9e4e9990e67",
+  "session": "01a245ee-55ac-7830-a2d0-59238661f1f0"
+}
