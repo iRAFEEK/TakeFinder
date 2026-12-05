@@ -133,16 +133,21 @@ def find_moments(query, entries):
         return float(np.dot(a,b)) if a and b else 0.
 
     for key, rows in entries:
+        anchor = None
         for i, row in enumerate(rows):
             following = rows[i+1:i+3]
             speech = " ".join(r["speech"].strip() for r in [row, *following]).strip()
+            # Seek to the first sample of a visually static, silent shot.
+            if (anchor is None or speech or anchor["speech"] or row["visual"] != anchor["visual"]
+                    or cosine(row.get("frame_vector"), anchor.get("frame_vector")) < .98):
+                anchor = row
             lexical = len(terms & words(row["visual"]+" "+speech)) / len(terms)
             semantic = max(cosine(sentence,row.get("speech_vector")), cosine(sentence,row.get("label_vector")))
             visual = cosine(scene,row.get("frame_vector"))
             if not lexical and semantic < .2 and visual < .16:
                 continue
             signals.append((lexical + .12*len(terms & words(row["speech"]))/len(terms), semantic, visual))
-            windows.append(dict(clip=key, start=row["start"], end=row["end"], visual=row["visual"],
+            windows.append(dict(clip=key, start=anchor["start"], end=row["end"], visual=row["visual"],
                                 speech=speech, at_start=row["speech"]))
     ranked = [windows[i] for i in rank_signals(signals)]
     selected = []
