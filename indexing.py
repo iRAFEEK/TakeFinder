@@ -9,7 +9,7 @@ import av
 import numpy as np
 from rapidocr_onnxruntime import RapidOCR
 
-from search import search, words
+from search import words
 from semantics import available, embed_frame, embed_text
 from retrieval import rank_signals
 

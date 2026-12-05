@@ -24,7 +24,11 @@ with tempfile.TemporaryDirectory() as library:
         try:
             key = post("/index", clip)["key"]
             assert post("/index", clip)["key"] == key, "Repeat import changed clip identity"
-            for query, expected in [("opening title",0), ("red notebook",4)]:
+            from semantics import available
+            checks = [("opening title",0), ("red notebook",4)]
+            if available("sentence"):
+                checks.extend([("introductory credits",0), ("a scarlet journal",4)])
+            for query, expected in checks:
                 hits = post("/search", json.dumps(dict(query=query, clips=[key])).encode())
                 assert hits and hits[0]["clip"] == key and abs(hits[0]["start"]-expected)<=1, (query,hits[:1])
                 print("PASS",query,"at",hits[0]["start"],"seconds")

@@ -11,7 +11,7 @@ Use Python 3.12. Setup downloads dependencies and model weights.
 .venv/bin/python app.py
 ```
 
-Open http://127.0.0.1:8765 and choose or drop your videos. Frames are sampled about once per second. OCR and image classification supply searchable labels; Whisper supplies timestamped English words. The first import builds a local index. The browser uses the file you select for playback.
+Open http://127.0.0.1:8765 and choose or drop your videos. Frames are sampled about once per second. The semantic index compares a description with transcript and label embeddings. When the CLIP model files are installed, it also compares the description directly with sampled images. OCR and image classification supply searchable labels; Whisper supplies timestamped English words. The first import builds a local index. The browser uses the file you select for playback.
 
 ## Run the factory
 

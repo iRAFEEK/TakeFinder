@@ -10,6 +10,7 @@ Open **Actions → TakeFinder factory → Run workflow**. Choose a target and en
 | --- | --- | --- |
 | player | A browser interface for the existing local video indexer | Import two videos, search both, filter to one clip, click a result and seek to 4 seconds |
 | search | A change to the product's word matcher | Positive and negative morphological examples and the original ranking cases |
+| retrieval | A ranking module combining keyword, sentence and image evidence | Stable ordering and isolated cases for each source of evidence |
 | prototype | A new standard-library Python tool with JSON input/output | The planner writes its contract, a separate QA call generates examples, and the builder sees the contract and failure feedback |
 
 For player and search, the team maintains the acceptance scenarios. Add scenarios when the goal introduces behavior beyond the current gate. The prototype path generates scenarios per idea. Tests only cover the examples they exercise.
