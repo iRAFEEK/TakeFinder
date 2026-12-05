@@ -13,13 +13,19 @@ const assert=require('node:assert/strict');
   assert(!['rgba(0, 0, 0, 0)','rgb(255, 255, 255)'].includes(style.color),'Library theme did not load');
   assert(!style.font.includes('Times New Roman'),'Library used the browser default font');
   await page.getByRole('button',{name:'Choose folder',exact:true}).click();
-  await page.locator('#shortcuts button').first().waitFor();
-  await page.getByRole('button',{name:'Up one folder'}).click();
-  await page.getByRole('button',{name:'Use this folder'}).waitFor();
-  await page.getByRole('button',{name:'Cancel',exact:true}).click();
-  await page.getByText('Enter a local folder path').click();
-  await page.getByLabel('Folder on this computer').fill(process.argv[3]);
-  await page.getByRole('button',{name:'Connect folder'}).click();
+  const location=page.locator('#location');
+  await page.waitForFunction(()=>!document.querySelector('#useFolder').disabled);
+  while((await location.innerText())!=='/'){
+   await page.getByRole('button',{name:'Up one folder'}).click();
+   await page.waitForFunction(()=>!document.querySelector('#useFolder').disabled);
+  }
+  let path='';
+  for(const part of process.argv[3].split('/').filter(Boolean)){
+   path+='/'+part;
+   await page.locator('#directories').getByRole('button',{name:part,exact:true}).click();
+   await page.waitForFunction(wanted=>document.querySelector('#location').textContent===wanted,path);
+  }
+  await page.getByRole('button',{name:'Use this folder'}).click();
   await page.getByRole('button',{name:'Resume indexing'}).waitFor();
   assert.equal(calls,2);
   await page.getByText(/1 searchable · Connection interrupted/).waitFor();

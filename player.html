@@ -100,7 +100,7 @@ async function browse(path){
     const button=document.createElement('button');button.textContent=name;button.onclick=()=>browse(destination);container.append(button);
    }
   }
-  buttons(byId('shortcuts'),listing.shortcuts.map(p=>[p.split('/').pop(),p]));
+  buttons(byId('shortcuts'),listing.shortcuts.map((p,i)=>[i===0?'Home':p.split('/').pop(),p]));
   buttons(byId('directories'),listing.children.map(name=>[name,listing.path.replace(/\/$/,'')+'/'+name]));
   byId('useFolder').disabled=false;
  }catch(err){if(id===browseId)byId('location').textContent='Could not open this folder. Choose another location or cancel.';}

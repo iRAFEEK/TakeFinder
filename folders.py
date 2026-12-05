@@ -25,7 +25,7 @@ def browse(path=None):
         raise ValueError("This folder is no longer available.")
     children = sorted((p.name for p in current.iterdir()
                        if not p.name.startswith(".") and p.is_dir()), key=str.casefold)
-    shortcuts = [home / name for name in ("Downloads", "Movies", "Pictures", "Documents", "Desktop")]
+    shortcuts = [home] + [home / name for name in ("Downloads", "Movies", "Pictures", "Documents", "Desktop")]
     if Path("/Volumes").is_dir():
         shortcuts.append(Path("/Volumes"))
     return dict(path=str(current), parent=str(current.parent), children=children,
