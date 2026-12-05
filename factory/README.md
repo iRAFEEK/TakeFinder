@@ -29,3 +29,9 @@ python3 factory/run.py "Match singular and plural object names" --agent model --
 Run the prototype in a disposable environment. Its verifier executes newly generated Python. The model adapter gives the builder only the listed source files and never gives it a shell. Hosted jobs have read-only repository permissions. The independent verifier strips provider credentials from the candidate process environment. An isolated checkout keeps changes out of the working project until the patch is applied.
 
 The optional Codex CLI and attached-agent adapters are separate execution modes. The first historical TakeFinder run used an attached agent. Its evidence records that distinction.
+
+## Folder player team
+
+The player job has six role-specific agents using one model endpoint, called sequentially. The product manager defines the outcome. The architect identifies integration constraints. The UX designer hands an interaction brief to the software engineer. The tester runs the browser gate and interprets its observations. A failing check goes back to engineering. A clean replay and release-engineer handoff produce the verified patch. Each role's start, finish and outgoing message appear in the run report. Agent calls end when their work finishes.
+
+The browser gate uses deterministic recognition results to isolate the UI. It exercises the real folder, search and media routes at two widths. Run `.venv/bin/python factory/scenarios/folders.py` to check the same backend with real video inference.

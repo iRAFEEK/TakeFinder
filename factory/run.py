@@ -42,7 +42,7 @@ def main():
         tmp = run / "report.tmp"
         tmp.write_text(json.dumps(report, indent=2))
         tmp.replace(run / "report.json")
-        print(stage, flush=True)
+        print(f"{stage} {data.get('role', '')}".strip(), flush=True)
 
     from team import Team
     team = Team(candidate, args.edit or ["search.py"], args.idea, record) if args.agent == "team" else None

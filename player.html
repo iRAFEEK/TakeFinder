@@ -3,7 +3,7 @@
 <title>TakeFinder · Video library</title><link rel="stylesheet" href="/folder.css">
 <main><header><h1>TakeFinder</h1><p>Search the moments in your video folder.</p></header>
 <section aria-labelledby="library-title"><h2 id="library-title">Video library</h2>
-<button id="choose">Choose folder</button>
+<button id="choose">Choose folder</button> <button id="disconnect" hidden>Disconnect folder</button>
 <details id="manual"><summary>Enter a local folder path</summary><form id="folderForm"><label for="path">Folder on this computer</label><input id="path" required placeholder="/Users/you/Movies"><button>Connect folder</button></form></details>
 <p id="library" role="status">Choose a folder to index its videos on this computer.</p></section>
 <form id="search"><label for="query">Describe a moment</label><div class="row"><input id="query" type="search" required placeholder="Someone holding a black bottle"><button id="find" disabled>Find moments</button></div></form>
@@ -16,11 +16,15 @@ async function post(route,data){
  const r=await fetch(route,{method:'POST',headers:{'Content-Type':'application/json','X-TakeFinder':'local'},body:JSON.stringify(data)});
  const body=await r.json(); if(!r.ok) throw Error(body.error || 'Request failed'); return body;
 }
-async function connect(path){
+async function connect(path, previousToken){
  const seq=++generation; ++searchId;
  byId('library').textContent='Opening folder…'; byId('find').disabled=true;
  try{
-  const folder=await post('/folders',{path}); if(seq!==generation)return;
+  const folder=previousToken?await post('/folders/reopen',{folder:previousToken}):await post('/folders',{path});
+  if(seq!==generation){if(!previousToken)await post('/folders/disconnect',{folder:folder.folder});return;}
+  const former=sessionStorage.getItem('folder');
+  sessionStorage.setItem('folder',folder.folder);byId('disconnect').hidden=false;
+  if(former && former!==folder.folder)await post('/folders/disconnect',{folder:former});
   clips=new Map(); byId('results').replaceChildren(); byId('status').textContent='';
   player.removeAttribute('src');player.load();const failures=[];
   for(const [i,file] of folder.files.entries()){
@@ -34,8 +38,16 @@ async function connect(path){
   }
   if(seq!==generation)return;
   byId('library').textContent=folder.name+' · '+clips.size+' searchable video'+(clips.size===1?'':'s')+(failures.length?' · Skipped '+failures.join(', '):'');
- } catch(e){if(seq===generation){byId('library').textContent=e.message;byId('manual').open=true;byId('find').disabled=!clips.size;}}
+ } catch(e){if(seq===generation){if(previousToken)sessionStorage.removeItem('folder');byId('library').textContent=e.message;byId('manual').open=true;byId('find').disabled=!clips.size;}}
 }
+byId('disconnect').onclick=async()=>{
+ const token=sessionStorage.getItem('folder'); ++generation; ++searchId;
+ sessionStorage.removeItem('folder');clips.clear();player.removeAttribute('src');player.load();
+ byId('disconnect').hidden=true;byId('find').disabled=true;byId('status').textContent='';
+ byId('results').replaceChildren();byId('library').textContent='Folder disconnected.';
+ if(token){try{await post('/folders/disconnect',{folder:token});}catch(e){byId('library').textContent=e.message;}}
+};
+if(sessionStorage.getItem('folder'))connect('',sessionStorage.getItem('folder'));
 byId('choose').onclick=()=>connect('');
 byId('folderForm').onsubmit=e=>{e.preventDefault();connect(byId('path').value);};
 byId('search').onsubmit=async e=>{

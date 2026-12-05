@@ -1,6 +1,6 @@
 # TakeFinder
 
-Import short videos and search for a moment using on-screen text, visual labels, colors or spoken English. Click a result to play from its timestamp. Indexing and search run locally after setup.
+Connect a local video folder and search for a moment using on-screen text, visual labels, colors or spoken English. Click a result to play from its timestamp. Indexing and search run locally after setup.
 
 ## Run the product
 
@@ -11,7 +11,7 @@ Use Python 3.12. Setup downloads dependencies and model weights.
 .venv/bin/python app.py
 ```
 
-Open http://127.0.0.1:8765 and choose or drop your videos. Frames are sampled about once per second. The semantic index compares a description with transcript and label embeddings. When the CLIP model files are installed, it also compares the description directly with sampled images. OCR and image classification supply searchable labels; Whisper supplies timestamped English words. The first import builds a local index. The browser uses the file you select for playback.
+Open http://127.0.0.1:8765 and choose a folder, or enter its local path. TakeFinder finds videos in nested folders and indexes the original files in place. Frames are sampled about once per second. The semantic index compares a description with transcript and label embeddings. When the CLIP model files are installed, it also compares the description directly with sampled images. OCR and image classification supply searchable labels; Whisper supplies timestamped English words. The first scan builds a local index. Playback streams the selected original over loopback. The folder connection survives reloading the tab during the server session. Use Disconnect folder to revoke it.
 
 ## Run the factory
 

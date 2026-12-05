@@ -42,7 +42,21 @@ def connect(path):
             files[secrets.token_hex(12)] = str(item.relative_to(root))
     with lock:
         folders[token] = (root, files)
+    return listing(token)
+
+
+def listing(token):
+    with lock:
+        if token not in folders:
+            raise ValueError("Connect the folder again to reopen this library.")
+        root, files = folders[token]
     return {"folder":token,"name":root.name or str(root),"files":[{"id":k,"name":v} for k,v in files.items()]}
+
+
+def disconnect(token):
+    with lock:
+        folders.pop(token, None)
+    return {"disconnected":True}
 
 
 def source(token, file_id):

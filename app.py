@@ -47,6 +47,10 @@ class Handler(BaseHTTPRequestHandler):
                 result = self.index_upload(length)
             elif self.path == "/folders":
                 result = folders.connect(json.loads(self.rfile.read(length)).get("path"))
+            elif self.path == "/folders/reopen":
+                result = folders.listing(json.loads(self.rfile.read(length))["folder"])
+            elif self.path == "/folders/disconnect":
+                result = folders.disconnect(json.loads(self.rfile.read(length))["folder"])
             elif self.path == "/folder-index":
                 result = folders.index(json.loads(self.rfile.read(length)), LIBRARY, MODEL_LOCK)
             elif self.path == "/search":
