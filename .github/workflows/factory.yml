@@ -10,18 +10,34 @@ on:
     branches: ['factory-demo/**']
 permissions:
   contents: read
-  models: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Start isolated coding model
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fLsS --retry 3 https://github.com/ggml-org/llama.cpp/releases/download/b7406/llama-b7406-bin-ubuntu-x64.tar.gz -o llama.tar.gz
+          tar -xzf llama.tar.gz
+          curl -fLsS --retry 3 https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/qwen2.5-coder-7b-instruct-q4_k_m.gguf -o model.gguf
+          server=$(find . -name llama-server -type f | head -1)
+          LD_LIBRARY_PATH="$(dirname "$server")" "$server" -m model.gguf --alias coder --port 8080 -c 8192 -t "$(nproc)" > model.log 2>&1 &
+          for attempt in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:8080/health; then exit 0; fi
+            sleep 2
+          done
+          tail -15 model.log
+          exit 1
       - name: Run TakeFinder's planner, builder and release gate
         env:
-          FACTORY_MODEL_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FACTORY_MODEL_ENDPOINT: http://127.0.0.1:8080/v1/chat/completions
+          FACTORY_MODEL: coder
           IDEA: ${{ inputs.idea || 'Match English singular and plural object names in both directions, preserving whole-word matches.' }}
         run: python3 factory/run.py "$IDEA" --agent model --edit search.py --check factory/scenarios/plurals.py
       - uses: actions/upload-artifact@v4
