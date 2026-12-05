@@ -89,6 +89,7 @@ def main():
             paths = command(["git","diff","--name-only",report["base"]], candidate,check=True).stdout.splitlines()
             if any(p.startswith(("factory/", ".github/")) or p in {"evaluate.py","cases.json","windows.json"} for p in paths):
                 raise ValueError("Candidate changed protected evaluation or workflow files.")
+            (run / f"attempt-{n}.patch").write_text(diff)
             outcome = verify()
             record("verification", attempt=n, **outcome)
             if outcome["passed"] and diff:
