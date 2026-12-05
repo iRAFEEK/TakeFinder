@@ -20,7 +20,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("idea", help="Product requirement in plain language")
     cli.add_argument("--agent", choices=["codex", "attached"], default="codex")
-    cli.add_argument("--check", required=True, help="Path to independent Python acceptance script. Runs with candidate as cwd.")
+    cli.add_argument("--check", default=str(Path(__file__).resolve().parent / "scenarios/moments.py"), help="Path to independent Python acceptance script. Runs with candidate as cwd.")
     args = cli.parse_args()
     root = Path(command(["git", "rev-parse", "--show-toplevel"], ".",
                         check=True).stdout.strip())
