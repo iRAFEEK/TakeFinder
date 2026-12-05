@@ -11,7 +11,8 @@ import sys
 import threading
 from urllib.parse import urlsplit
 
-EXTENSIONS = {".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".mpg", ".mpeg"}
+PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+EXTENSIONS = PHOTO_EXTENSIONS | {".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".mpg", ".mpeg"}
 folders = {}
 progress = {}
 lock = threading.Lock()
@@ -42,6 +43,8 @@ def connect(path):
                 continue
             files[secrets.token_hex(12)] = str(item.relative_to(root))
     def duration(item):
+        if Path(item[1]).suffix.lower() in PHOTO_EXTENSIONS:
+            return 0
         try:
             import av
             with av.open(str(root / item[1])) as media:
@@ -59,7 +62,7 @@ def listing(token):
         if token not in folders:
             raise ValueError("Connect the folder again to reopen this library.")
         root, files = folders[token]
-    return {"folder":token,"name":root.name or str(root),"files":[{"id":k,"name":v} for k,v in files.items()]}
+    return {"folder":token,"name":root.name or str(root),"files":[{"id":k,"name":v,"kind":"photo" if Path(v).suffix.lower() in PHOTO_EXTENSIONS else "video"} for k,v in files.items()]}
 
 
 def disconnect(token):
@@ -92,7 +95,12 @@ def index(request, library, model_lock):
                     if request["folder"] not in folders:
                         raise ValueError("Folder disconnected.")
                     progress[request["folder"]] = dict(id=request["id"],stage=stage,second=int(second),total=int(total))
-            rows = index_video(path, progress=report)
+            if path.suffix.lower() in PHOTO_EXTENSIONS:
+                from indexing import index_photo
+                report("Reading photo", 0, 0)
+                rows = index_photo(path)
+            else:
+                rows = index_video(path, progress=report)
             if path.stat().st_mtime_ns != stat.st_mtime_ns:
                 raise ValueError("Video changed during indexing. Reconnect the folder.")
             temp = target.with_suffix(".new")

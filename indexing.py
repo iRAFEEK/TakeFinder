@@ -74,6 +74,17 @@ def describe(image):
     return " · ".join(labels)
 
 
+def index_photo(path):
+    from PIL import Image, ImageOps
+    with Image.open(path) as original:
+        image = ImageOps.exif_transpose(original).convert("RGB")
+    image.thumbnail((960, 960))
+    description = describe(image)
+    return [dict(kind="photo", start=0, end=0, visual=description, speech="",
+                 frame_vector=embed_frame(image), speech_vector=[],
+                 label_vector=embed_text(description, "sentence"))]
+
+
 def index_video(path, progress=None):
     rows = []
     with av.open(str(path)) as media:
@@ -172,6 +183,8 @@ def find_moments(query, entries):
     for key, rows in entries:
         anchor = None
         for i, row in enumerate(rows):
+            if explicit_speech and row.get("kind") == "photo":
+                continue
             following = rows[i+1:i+3]
             speech = " ".join(r["speech"].strip() for r in [row, *following]).strip()
             # Seek to the first sample of a visually static, silent shot.

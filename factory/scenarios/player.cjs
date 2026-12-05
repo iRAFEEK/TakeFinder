@@ -13,7 +13,7 @@ const assert=require('node:assert/strict');
   await page.getByText('Enter a local folder path').click();
   await page.getByLabel('Folder on this computer').fill(process.argv[3]);
   await page.getByRole('button',{name:'Connect folder'}).click();
-  await page.getByText(/2 searchable videos/).waitFor();
+  await page.getByText(/2 searchable files/).waitFor();
   await page.getByLabel('Describe a moment').fill('second');
   await page.getByLabel('Describe a moment').press('Enter');
   await page.getByRole('button',{name:/0:04.*Takes\/second.mp4/}).click();
@@ -28,7 +28,7 @@ const assert=require('node:assert/strict');
   }
   const original = await page.locator('video').getAttribute('src');
   await page.reload();
-  await page.getByText(/2 searchable videos/).waitFor();
+  await page.getByText(/2 searchable files/).waitFor();
   await Promise.all([page.waitForResponse(r=>r.url().endsWith('/folders/disconnect')),page.getByRole('button',{name:'Disconnect folder'}).click()]);
   const revoked=await page.request.get(new URL(original,process.argv[2]).href);
   assert.equal(revoked.status(),404);

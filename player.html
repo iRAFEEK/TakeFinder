@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TakeFinder · Video library</title><style>html{color-scheme:dark}body{margin:0;background:#121815;color:#f5f5ed;font:16px/1.5 system-ui}main,.top{padding:20px}button,input{font:inherit;min-height:44px}[hidden]{display:none!important}</style><link rel="stylesheet" href="/folder.css"></head><body>
+<title>TakeFinder · Media library</title><style>html{color-scheme:dark}body{margin:0;background:#121815;color:#f5f5ed;font:16px/1.5 system-ui}main,.top{padding:20px}button,input{font:inherit;min-height:44px}[hidden]{display:none!important}</style><link rel="stylesheet" href="/folder.css"></head><body>
 <div class="top"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>TakeFinder</div><span class="local">On this device</span></div>
-<main><header><h1>Video library</h1><p>Find a moment across the videos in your folder.</p></header>
+<main><header><h1>Media library</h1><p>Find a photo or a moment in a video.</p></header>
 <section class="library-card" aria-labelledby="library-title"><div class="card-head"><span class="folder-icon" aria-hidden="true"></span><h2 id="library-title">Local folder</h2></div>
-<p id="library" role="status">Connect a folder to search its videos and subfolders.</p>
+<p id="library" role="status">Connect a folder to search photos and videos in its subfolders.</p>
 <div class="actions"><button id="choose">Choose folder</button><button id="disconnect" hidden>Disconnect folder</button></div>
 <details id="manual"><summary>Enter a local folder path</summary><form id="folderForm"><label for="path">Folder on this computer</label><div class="row"><input id="path" required placeholder="/Users/you/Movies"><button>Connect folder</button></div></form></details></section>
 <form id="search"><label for="query">Describe a moment</label><div class="row"><input id="query" type="search" required placeholder="Someone holding a black bottle" disabled><button id="find" disabled>Find moments</button></div></form>
-<p id="status" role="status"></p><div class="workspace"><section id="results" aria-label="Matching moments"></section><video hidden controls playsinline aria-label="Selected moment"></video></div></main>
+<p id="status" role="status"></p><div class="workspace"><section id="results" aria-label="Matching moments"></section><video hidden controls playsinline aria-label="Selected moment"></video><img id="photo" hidden alt="Selected photo"></div></main>
 <script>
 const byId = id => document.getElementById(id);
 const player = document.querySelector('video');
@@ -28,7 +28,7 @@ async function connect(path, previousToken){
   sessionStorage.setItem('folder',folder.folder);byId('disconnect').hidden=false;
   if(former && former!==folder.folder)await post('/folders/disconnect',{folder:former});
   clips=new Map();byId('query').disabled=true; byId('results').replaceChildren(); byId('status').textContent='';
-  player.hidden=true;player.removeAttribute('src');player.load();const failures=[];
+  byId('photo').hidden=true;byId('photo').removeAttribute('src');player.hidden=true;player.removeAttribute('src');player.load();const failures=[];
   for(const [i,file] of folder.files.entries()){
    if(seq!==generation)return;
    const prefix=folder.name+' · '+clips.size+' searchable · '+(i+1)+' of '+folder.files.length+' · '+file.name;
@@ -43,16 +43,16 @@ async function connect(path, previousToken){
    try {
     const {key}=await post('/folder-index',{folder:folder.folder,id:file.id});
     if(seq!==generation)return;
-    clips.set(key,{name:file.name,url:'/media/'+folder.folder+'/'+file.id});byId('find').disabled=false;byId('query').disabled=false;
+    clips.set(key,{name:file.name,kind:file.kind,url:'/media/'+folder.folder+'/'+file.id});byId('find').disabled=false;byId('query').disabled=false;
    } catch(e){failures.push(file.name+': '+e.message);} finally{active=false;clearInterval(timer);}
   }
   if(seq!==generation)return;
-  byId('library').textContent=folder.name+' · '+clips.size+' searchable video'+(clips.size===1?'':'s')+(failures.length?' · Skipped '+failures.join(', '):'');
+  byId('library').textContent=folder.name+' · '+clips.size+' searchable file'+(clips.size===1?'':'s')+(failures.length?' · Skipped '+failures.join(', '):'');
  } catch(e){if(seq===generation){if(previousToken)sessionStorage.removeItem('folder');byId('library').textContent=e.message;byId('manual').open=true;byId('find').disabled=!clips.size;}}
 }
 byId('disconnect').onclick=async()=>{
  const token=sessionStorage.getItem('folder'); ++generation; ++searchId;
- sessionStorage.removeItem('folder');clips.clear();byId('query').disabled=true;player.hidden=true;player.removeAttribute('src');player.load();
+ sessionStorage.removeItem('folder');clips.clear();byId('query').disabled=true;byId('photo').hidden=true;byId('photo').removeAttribute('src');player.hidden=true;player.removeAttribute('src');player.load();
  byId('disconnect').hidden=true;byId('find').disabled=true;byId('status').textContent='';
  byId('results').replaceChildren();byId('library').textContent='Folder disconnected.';
  if(token){try{await post('/folders/disconnect',{folder:token});}catch(e){byId('library').textContent=e.message;}}
@@ -70,8 +70,13 @@ byId('search').onsubmit=async e=>{
    const clip=clips.get(hit.clip);if(!clip)continue;
    const button=document.createElement('button');button.className='result';
    const time=Math.floor(hit.start/60)+':'+String(Math.floor(hit.start%60)).padStart(2,'0');
-   button.textContent=time+' · '+clip.name+(hit.speech?' · '+hit.speech:'');
-   button.onclick=()=>{player.hidden=false;player.src=clip.url+'#t='+hit.start;player.play().catch(()=>{byId('status').textContent='Press play to view the selected moment.';});};
+   button.textContent=(clip.kind==='photo'?'Photo':time)+' · '+clip.name+(hit.speech?' · '+hit.speech:'');
+   button.onclick=()=>{
+    const photo=byId('photo');
+    if(clip.kind==='photo'){
+     player.pause();player.hidden=true;photo.alt=clip.name;photo.src=clip.url;photo.hidden=false;return;
+    }
+    photo.hidden=true;player.hidden=false;player.src=clip.url+'#t='+hit.start;player.play().catch(()=>{byId('status').textContent='Press play to view the selected moment.';});};
    byId('results').append(button);
   }
  }catch(e){if(id===searchId)byId('status').textContent=e.message;}
