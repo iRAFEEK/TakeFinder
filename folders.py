@@ -1,0 +1,123 @@
+"""Read original video files from folders explicitly connected on this computer."""
+import hashlib
+import json
+import mimetypes
+import os
+from pathlib import Path
+import re
+import secrets
+import subprocess
+import sys
+import threading
+from urllib.parse import urlsplit
+
+EXTENSIONS = {".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".mpg", ".mpeg"}
+folders = {}
+lock = threading.Lock()
+
+
+def choose_folder():
+    if sys.platform == "darwin":
+        result = subprocess.run(["osascript", "-e",
+            'POSIX path of (choose folder with prompt "Choose a TakeFinder video folder")'],
+            capture_output=True, text=True, timeout=180)
+        if result.returncode:
+            raise ValueError("Folder selection closed. You can also enter a local folder path.")
+        return result.stdout.strip()
+    raise ValueError("Enter the path of a video folder on this computer.")
+
+
+def connect(path):
+    root = Path(path or choose_folder()).expanduser().resolve(strict=True)
+    if not root.is_dir():
+        raise ValueError("Select a directory.")
+    token = secrets.token_urlsafe(24)
+    files = {}
+    for directory, dirs, names in os.walk(root):
+        dirs[:] = sorted(d for d in dirs if not d.startswith(".") and not (Path(directory)/d).is_symlink())
+        for name in sorted(names):
+            item = Path(directory) / name
+            if name.startswith(".") or item.suffix.lower() not in EXTENSIONS or item.is_symlink() or not item.is_file():
+                continue
+            files[secrets.token_hex(12)] = str(item.relative_to(root))
+    with lock:
+        folders[token] = (root, files)
+    return {"folder":token,"name":root.name or str(root),"files":[{"id":k,"name":v} for k,v in files.items()]}
+
+
+def source(token, file_id):
+    with lock:
+        root, files = folders[token]
+        path = root / files[file_id]
+    if path.resolve(strict=True) != path or not path.is_file():
+        raise ValueError("File changed. Reconnect the folder.")
+    return path
+
+
+def index(request, library, model_lock):
+    from indexing import index_video, index_version
+    path = source(request["folder"],request["id"])
+    stat = path.stat()
+    key = hashlib.sha256(json.dumps([str(path), stat.st_size, stat.st_mtime_ns, index_version()]).encode()).hexdigest()
+    library.mkdir(exist_ok=True)
+    target = library / key
+    with model_lock:
+        if not target.exists():
+            rows = index_video(path)
+            if path.stat().st_mtime_ns != stat.st_mtime_ns:
+                raise ValueError("Video changed during indexing. Reconnect the folder.")
+            temp = target.with_suffix(".new")
+            temp.write_text(json.dumps(rows))
+            temp.replace(target)
+    return {"key":key}
+
+
+def stream(handler):
+    parts = urlsplit(handler.path).path.split("/")
+    try:
+        if len(parts) != 4:
+            raise KeyError()
+        path = source(parts[2],parts[3])
+        file = path.open("rb")
+    except (KeyError, ValueError, OSError):
+        handler.send_error(404)
+        return
+    with file:
+        size = os.fstat(file.fileno()).st_size
+        start, end = 0, size-1
+        requested = handler.headers.get("Range")
+        if requested:
+            match = re.fullmatch(r"bytes=(\d*)-(\d*)",requested)
+            if match and any(match.groups()):
+                a,b = match.groups()
+                if a:
+                    start = int(a)
+                    end = min(end,int(b)) if b else end
+                else:
+                    start = max(0,size-int(b))
+            else:
+                start = size
+            if start > end:
+                handler.send_response(416)
+                handler.send_header("Content-Range",f"bytes */{size}")
+                handler.end_headers()
+                return
+        handler.send_response(206 if requested else 200)
+        handler.send_header("Content-Type",mimetypes.guess_type(path.name)[0] or "application/octet-stream")
+        handler.send_header("Content-Length",str(end-start+1))
+        handler.send_header("Accept-Ranges","bytes")
+        handler.send_header("Cache-Control","no-store")
+        if requested:
+            handler.send_header("Content-Range",f"bytes {start}-{end}/{size}")
+        handler.end_headers()
+        file.seek(start)
+        remaining = end-start+1
+        try:
+            while remaining:
+                data = file.read(min(remaining,256*1024))
+                if not data:
+                    break
+                handler.wfile.write(data)
+                remaining -= len(data)
+        except (BrokenPipeError, ConnectionResetError):
+            pass

@@ -60,7 +60,7 @@ jobs:
           elif [ "$TARGET" = retrieval ]; then
             python3 factory/run.py "$IDEA" --agent model --edit retrieval.py --check factory/scenarios/retrieval.py
           elif [ "$PLAYER" = true ]; then
-            python3 factory/run.py "${IDEA:-Build the complete local TakeFinder editor interface.} $(cat factory/player-contract.txt)" --agent model --edit player.html --check factory/scenarios/player.py
+            python3 factory/run.py "$IDEA $(cat factory/player-contract.txt)" --agent team --edit folder.css --check factory/scenarios/player.py
           else
             python3 factory/run.py "${IDEA:-Normalize regular English nouns to a common singular token during both indexing and query tokenization. Handle consonant-ies, sibilant-es, and ordinary terminal s. Preserve glass, grass, and whole-word equality.}" --agent model --edit search.py --check factory/scenarios/plurals.py
           fi

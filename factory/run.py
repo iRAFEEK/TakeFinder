@@ -20,7 +20,7 @@ def command(args, cwd, **kwargs):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("idea", help="Product requirement in plain language")
-    cli.add_argument("--agent", choices=["model", "codex", "attached", "rank-learner"], default="codex")
+    cli.add_argument("--agent", choices=["model", "codex", "attached", "rank-learner", "team"], default="codex")
     cli.add_argument("--check", default=str(Path(__file__).resolve().parent / "scenarios/moments.py"), help="Path to independent Python acceptance script. Runs with candidate as cwd.")
     cli.add_argument("--edit", action="append", help="Product file available to the model; repeat for multiple files.")
     args = cli.parse_args()
@@ -44,9 +44,14 @@ def main():
         tmp.replace(run / "report.json")
         print(stage, flush=True)
 
+    from team import Team
+    team = Team(candidate, args.edit or ["search.py"], args.idea, record) if args.agent == "team" else None
+
     def ask(stage, instruction):
         prompt = f"Product idea: {args.idea}\n{instruction}"
         (run / (stage + ".prompt")).write_text(prompt)
+        if team:
+            return team.plan() if stage == "plan" else team.act("software_engineer", instruction)
         if args.agent == "rank-learner":
             from rank_learner import build
             if stage == "plan":
@@ -95,8 +100,11 @@ def main():
             if any(p.startswith(("factory/", ".github/")) or p in {"evaluate.py","cases.json","windows.json"} for p in paths):
                 raise ValueError("Candidate changed protected evaluation or workflow files.")
             (run / f"attempt-{n}.patch").write_text(diff)
+            if team:
+                record("test_started", role="qa_engineer")
             outcome = verify()
             record("verification", attempt=n, **outcome)
+            qa_feedback = team.act("qa_engineer", json.dumps(outcome)) if team else ""
             if outcome["passed"] and diff:
                 replay = run / f"replay-{n}"
                 command(["git", "clone", "--quiet", "--no-hardlinks", str(root), str(replay)], root, check=True)
@@ -107,10 +115,12 @@ def main():
                 if not replay_result["passed"]:
                     feedback = replay_result["output"]
                     continue
+                if team:
+                    team.act("release_engineer", json.dumps(replay_result) + "\n" + qa_feedback)
                 (run / "verified.patch").write_text(diff)
                 record("verified", changed=paths)
                 return 0
-            feedback = outcome["output"] or "No product change was produced."
+            feedback = (outcome["output"] + "\n" + qa_feedback) if diff else "No product change was produced."
         record("failed", reason="Attempt limit reached")
     except Exception as exc:
         record("failed", reason=str(exc))

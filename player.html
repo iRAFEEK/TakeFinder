@@ -1,66 +1,57 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TakeFinder</title>
-<style>
-*{box-sizing:border-box}body{max-width:58rem;margin:6vh auto;padding:1.3rem;background:#14181b;color:#f1f3ef;font:1rem/1.5 Inter,system-ui}
-h1{font-size:2.8rem;letter-spacing:-.07em;margin:0 0 1.3rem}label{display:block}#drop{border:1px dashed #84a398;padding:1rem;border-radius:.6rem}#clips{display:block;margin-top:.65rem}
-form{margin:1.5rem 0 .5rem}form div{display:flex;gap:.4rem}input,button{font:inherit}#query{flex:1;min-width:0;padding:.6rem}button{cursor:pointer;border:0;border-radius:.3rem;padding:.55rem .8rem;background:#b5ead1;color:#12241e}button:disabled{opacity:.5}video{width:100%;max-height:48vh;background:#0b0d0d}#results button{display:block;text-align:left;margin:.4rem 0;background:#273333;color:#fff}
-</style>
-<h1>TakeFinder</h1>
-<label id="drop">Drop short videos here to index them on this computer
-<input id="clips" type="file" accept="video/*,.mov,.m4v" multiple></label>
-<p id="library" aria-live="polite"></p>
-<form><label for="query">Describe a moment or enter spoken words</label><div><input id="query" required placeholder="holding up a red notebook"><button id="find" disabled>Find moments</button></div></form>
-<p id="status" role="status"></p><video controls playsinline></video><section id="results"></section>
+<title>TakeFinder · Video library</title><link rel="stylesheet" href="/folder.css">
+<main><header><h1>TakeFinder</h1><p>Search the moments in your video folder.</p></header>
+<section aria-labelledby="library-title"><h2 id="library-title">Video library</h2>
+<button id="choose">Choose folder</button>
+<details id="manual"><summary>Enter a local folder path</summary><form id="folderForm"><label for="path">Folder on this computer</label><input id="path" required placeholder="/Users/you/Movies"><button>Connect folder</button></form></details>
+<p id="library" role="status">Choose a folder to index its videos on this computer.</p></section>
+<form id="search"><label for="query">Describe a moment</label><div class="row"><input id="query" type="search" required placeholder="Someone holding a black bottle"><button id="find" disabled>Find moments</button></div></form>
+<p id="status" role="status"></p><div class="workspace"><section id="results" aria-label="Matching moments"></section><video controls playsinline aria-label="Selected moment"></video></div></main>
 <script>
-const el = id => document.getElementById(id);
-const files = new Map();
-const video = document.querySelector('video');
-let activeKey, url, queue = Promise.resolve();
-async function post(path, body) {
-  const res = await fetch(path, {method:'POST', headers:{'X-TakeFinder':'local'}, body});
-  const data = await res.json();
-  if (!res.ok) throw Error(data.error);
-  return data;
+const byId = id => document.getElementById(id);
+const player = document.querySelector('video');
+let clips = new Map(), generation = 0, searchId = 0;
+async function post(route,data){
+ const r=await fetch(route,{method:'POST',headers:{'Content-Type':'application/json','X-TakeFinder':'local'},body:JSON.stringify(data)});
+ const body=await r.json(); if(!r.ok) throw Error(body.error || 'Request failed'); return body;
 }
-function enqueue(list) {
-  for (const file of list) queue = queue.then(async () => {
-    el('library').textContent = 'Indexing ' + file.name + ' locally…';
-    try {
-      const {key,speech} = await post('/index', file);
-      files.set(key, file);
-      el('library').textContent = 'Ready · ' + [...files.values()].map(f=>f.name).join(', ') + (speech ? '' : ' · visual search only (speech model unavailable)');
-      el('find').disabled = false;
-    } catch(e) {el('library').textContent = file.name + ' · ' + e.message;}
-  });
+async function connect(path){
+ const seq=++generation; ++searchId;
+ byId('library').textContent='Opening folder…'; byId('find').disabled=true;
+ try{
+  const folder=await post('/folders',{path}); if(seq!==generation)return;
+  clips=new Map(); byId('results').replaceChildren(); byId('status').textContent='';
+  player.removeAttribute('src');player.load();const failures=[];
+  for(const [i,file] of folder.files.entries()){
+   if(seq!==generation)return;
+   byId('library').textContent=folder.name+' · Indexing '+(i+1)+' of '+folder.files.length+' · '+file.name;
+   try {
+    const {key}=await post('/folder-index',{folder:folder.folder,id:file.id});
+    if(seq!==generation)return;
+    clips.set(key,{name:file.name,url:'/media/'+folder.folder+'/'+file.id});byId('find').disabled=false;
+   } catch(e){failures.push(file.name+': '+e.message);}
+  }
+  if(seq!==generation)return;
+  byId('library').textContent=folder.name+' · '+clips.size+' searchable video'+(clips.size===1?'':'s')+(failures.length?' · Skipped '+failures.join(', '):'');
+ } catch(e){if(seq===generation){byId('library').textContent=e.message;byId('manual').open=true;byId('find').disabled=!clips.size;}}
 }
-el('clips').onchange = e => enqueue(e.target.files);
-window.ondragover = e => e.preventDefault();
-window.ondrop = e => {e.preventDefault();enqueue(e.dataTransfer.files);};
-document.querySelector('form').onsubmit = async e => {
-  e.preventDefault();
-  el('results').replaceChildren();
-  el('status').textContent = 'Searching…';
-  try {
-    const hits = await post('/search', JSON.stringify({query:el('query').value, clips:[...files.keys()]}));
-    el('status').textContent = hits.length ? 'Closest moments' : 'No results';
-    for (const hit of hits) {
-      const button = document.createElement('button');
-      const file = files.get(hit.clip);
-      const stamp = Math.floor(hit.start / 60) + ':' + String(Math.floor(hit.start % 60)).padStart(2,'0');
-      button.textContent = stamp + ' · ' + file.name + ' · ' + hit.visual + (hit.speech ? ' · “' + hit.speech + '”' : '');
-      button.onclick = async () => {
-        if (activeKey !== hit.clip) {
-          if (url) URL.revokeObjectURL(url);
-          url = URL.createObjectURL(file);
-          video.src = url;
-          activeKey = hit.clip;
-        }
-        video.currentTime = hit.start;
-        try {await video.play();} catch {el('status').textContent = 'Browser could not play this format. Try an H.264 MP4.';}
-      };
-      el('results').append(button);
-    }
-  } catch(error) {el('status').textContent = error.message;}
+byId('choose').onclick=()=>connect('');
+byId('folderForm').onsubmit=e=>{e.preventDefault();connect(byId('path').value);};
+byId('search').onsubmit=async e=>{
+ e.preventDefault();if(!clips.size)return; const id=++searchId;
+ byId('results').replaceChildren(); byId('status').textContent='Searching…';
+ try{
+  const hits=await post('/search',{query:byId('query').value,clips:[...clips.keys()]});if(id!==searchId)return;
+  byId('status').textContent=hits.length?'Matching moments':'No matching moments.';
+  for(const hit of hits){
+   const clip=clips.get(hit.clip);if(!clip)continue;
+   const button=document.createElement('button');button.className='result';
+   const time=Math.floor(hit.start/60)+':'+String(Math.floor(hit.start%60)).padStart(2,'0');
+   button.textContent=time+' · '+clip.name+(hit.speech?' · '+hit.speech:'');
+   button.onclick=()=>{player.src=clip.url+'#t='+hit.start;player.play().catch(()=>{byId('status').textContent='Press play to view the selected moment.';});};
+   byId('results').append(button);
+  }
+ }catch(e){if(id===searchId)byId('status').textContent=e.message;}
 };
 </script></html>

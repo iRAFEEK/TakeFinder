@@ -1,4 +1,5 @@
 """Local HTTP interface. The browser supplies files and retains playback access."""
+import folders
 import hashlib
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -25,6 +26,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/":
             self.reply(200, (ROOT / "player.html").read_bytes(), "text/html; charset=utf-8")
+        elif self.path == "/folder.css":
+            self.reply(200,(ROOT / "folder.css").read_bytes(),"text/css")
+        elif self.path.startswith("/media/"):
+            folders.stream(self)
         else:
             self.send_error(404)
 
@@ -40,6 +45,10 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if self.path == "/index":
                 result = self.index_upload(length)
+            elif self.path == "/folders":
+                result = folders.connect(json.loads(self.rfile.read(length)).get("path"))
+            elif self.path == "/folder-index":
+                result = folders.index(json.loads(self.rfile.read(length)), LIBRARY, MODEL_LOCK)
             elif self.path == "/search":
                 from indexing import find_moments
                 request = json.loads(self.rfile.read(length))
