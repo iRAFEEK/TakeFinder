@@ -2,10 +2,15 @@ name: TakeFinder factory
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: Product component
+        type: choice
+        options: [player, search]
+        default: player
       idea:
-        description: Search behavior to build
+        description: Product goal
         required: true
-        default: Match English singular and plural object names in both directions, preserving whole-word matches.
+        default: Build the local TakeFinder video search player with library-wide and single-clip search.
   push:
     branches: ['factory-demo/**']
 permissions:
@@ -34,12 +39,25 @@ jobs:
           done
           tail -15 model.log
           exit 1
+      - name: Install browser for player verification
+        if: inputs.target == 'player' || startsWith(github.ref_name, 'factory-demo/player')
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" playwright@1.56.1
+          "$RUNNER_TEMP/qa/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/qa/node_modules" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright" >> "$GITHUB_ENV"
       - name: Run TakeFinder's planner, builder and release gate
         env:
           FACTORY_MODEL_ENDPOINT: http://127.0.0.1:8080/v1/chat/completions
           FACTORY_MODEL: coder
-          IDEA: ${{ inputs.idea || 'Match English singular and plural object names in both directions, preserving whole-word matches.' }}
-        run: python3 factory/run.py "$IDEA" --agent model --edit search.py --check factory/scenarios/plurals.py
+          IDEA: ${{ inputs.idea }}
+          PLAYER: ${{ inputs.target == 'player' || startsWith(github.ref_name, 'factory-demo/player') }}
+        run: |
+          if [ "$PLAYER" = true ]; then
+            python3 factory/run.py "${IDEA:-Build TakeFinder's complete local editor interface.} $(cat factory/player-contract.txt)" --agent model --edit player.html --check factory/scenarios/player.py
+          else
+            python3 factory/run.py "${IDEA:-Match English singular and plural object names in both directions, preserving whole-word matches.}" --agent model --edit search.py --check factory/scenarios/plurals.py
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

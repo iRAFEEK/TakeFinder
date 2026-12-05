@@ -70,9 +70,9 @@ def main():
         path.unlink()
         return response
 
-    def verify():
-        env = {k:v for k,v in os.environ.items() if k in {"PATH","LANG","TMPDIR","TAKEFINDER_MODELS","SYSTEMROOT"}}
-        p = command([sys.executable, str(verifier)], candidate, timeout=180, env=env)
+    def verify(checkout=None):
+        env = {k:v for k,v in os.environ.items() if k in {"PATH","LANG","TMPDIR","TAKEFINDER_MODELS","SYSTEMROOT","NODE_PATH","PLAYWRIGHT_BROWSERS_PATH","BROWSER_BINARY"}}
+        p = command([sys.executable, str(verifier)], checkout or candidate, timeout=180, env=env)
         return dict(passed=p.returncode == 0, output=(p.stdout + p.stderr)[-4000:])
 
     try:
@@ -92,6 +92,15 @@ def main():
             outcome = verify()
             record("verification", attempt=n, **outcome)
             if outcome["passed"] and diff:
+                replay = run / f"replay-{n}"
+                command(["git", "clone", "--quiet", "--no-hardlinks", str(root), str(replay)], root, check=True)
+                command(["git", "checkout", "--quiet", "--detach", report["base"]], replay, check=True)
+                command(["git", "apply", "-"], replay, input=diff, check=True)
+                replay_result = verify(replay)
+                record("clean_replay", attempt=n, **replay_result)
+                if not replay_result["passed"]:
+                    feedback = replay_result["output"]
+                    continue
                 (run / "verified.patch").write_text(diff)
                 record("verified", changed=paths)
                 return 0
