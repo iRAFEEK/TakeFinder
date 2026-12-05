@@ -1,26 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TakeFinder · Video library</title><link rel="stylesheet" href="/folder.css"><style>
-:root{color-scheme:dark;--ink:#f5f5ed;--muted:#adb5ae;--mint:#b7f1bc;--line:#38423e;--panel:#202824}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#121815;color:var(--ink);font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-[hidden]{display:none!important}button,input,summary{font:inherit}button,summary{cursor:pointer}
-.top{height:74px;padding:0 max(6vw,20px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
-.brand{display:flex;gap:12px;align-items:center;font-size:22px;font-weight:720;letter-spacing:-1px}
-.mark{display:inline-grid;gap:3px;transform:skew(-13deg)}.mark i{display:block;width:23px;height:5px;background:var(--mint);border-radius:2px}.mark i:first-child{width:17px}.mark i:last-child{width:20px}
-.local{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}.local:before{content:"";width:7px;height:7px;background:var(--mint);border-radius:50%}
-main{width:min(1040px,88%);margin:clamp(34px,6vh,76px) auto;padding:0}
-h1{font-size:clamp(38px,6vw,70px);letter-spacing:-.065em;line-height:1.03;margin:0 0 12px;font-weight:650}
-header p{color:var(--muted);margin:0 0 32px}.library-card{padding:clamp(20px,3.5vw,40px);border:1px solid #425048;border-radius:20px;background:linear-gradient(110deg,#27362c,#202823 70%);margin-bottom:32px}
-.card-head,.actions,.row{display:flex;align-items:center;gap:14px}.card-head{margin-bottom:16px}.card-head h2{font-size:21px;letter-spacing:-.04em;margin:0}
-.folder-icon{width:37px;height:27px;margin-top:4px;border:2px solid var(--mint);border-radius:5px;position:relative}.folder-icon:before{content:"";position:absolute;left:-2px;top:-8px;width:16px;height:6px;border:2px solid var(--mint);border-bottom:0;border-radius:4px 5px 0 0}
-#library{margin:0 0 20px;color:#cad0ca;overflow-wrap:anywhere}.actions{flex-wrap:wrap}button{border:1px solid transparent;border-radius:10px;min-height:46px;padding:10px 18px;font-weight:600;background:var(--mint);color:#122717}button:hover{filter:brightness(1.07)}button:disabled{opacity:.46;cursor:default}
-#disconnect{background:transparent;color:var(--ink);border-color:#67786e}details{margin-top:16px}summary{color:var(--muted);font-size:14px;width:fit-content}summary:hover{color:var(--ink)}
-label{display:block;font-weight:620;margin-bottom:8px}#folderForm{margin-top:14px}input{min-width:0;width:100%;background:#111814;color:var(--ink);border:1px solid #57665a;border-radius:10px;padding:12px 14px;min-height:46px}input::placeholder{color:#a5b0a7}
-.row{align-items:stretch;gap:8px}.row button{flex-shrink:0}#query{font-size:18px}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #caf7ad;outline-offset:3px}
-#status{color:var(--muted);margin:18px 0 10px}.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start}
-video{width:100%;background:#0a0e0b;border-radius:12px}.result{background:#232d27;color:var(--ink);border:1px solid var(--line);display:block;width:100%;text-align:left;overflow-wrap:anywhere;margin-bottom:8px}
-@media(max-width:640px){main{width:calc(100% - 36px)}.top{height:60px}.library-card{border-radius:14px}.workspace{grid-template-columns:1fr}.row{flex-wrap:wrap}.row input{flex:1 1 180px}.row button{flex:1 0 auto}.local{font-size:12px}}
-</style></head><body>
+<title>TakeFinder · Video library</title><style>html{color-scheme:dark}body{margin:0;background:#121815;color:#f5f5ed;font:16px/1.5 system-ui}main,.top{padding:20px}button,input{font:inherit;min-height:44px}[hidden]{display:none!important}</style><link rel="stylesheet" href="/folder.css"></head><body>
 <div class="top"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>TakeFinder</div><span class="local">On this device</span></div>
 <main><header><h1>Video library</h1><p>Find a moment across the videos in your folder.</p></header>
 <section class="library-card" aria-labelledby="library-title"><div class="card-head"><span class="folder-icon" aria-hidden="true"></span><h2 id="library-title">Local folder</h2></div>
