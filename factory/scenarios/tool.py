@@ -12,5 +12,5 @@ for i, case in enumerate(CASES, 1):
     if result.returncode:
         sys.exit(result.stderr[-500:])
     if json.loads(result.stdout) != case["expected"]:
-        sys.exit(f"Failed scenario {i}: output differs from the contract.")
+        sys.exit(f"Failed scenario {i}: input {case['input']!r} produced {result.stdout[:180]!r}; expected {case['expected']!r}.")
     print(f"PASS scenario {i}")

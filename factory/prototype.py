@@ -27,7 +27,11 @@ def build(idea):
         '{"cases":[{"input":{}, "expected":{}}]} with three distinct concrete examples, '
         "including a boundary case. Derive exact JSON outputs from the contract.\n" + spec,
         project, [])
-    cases = qa["cases"]
+    review = complete(
+        "Audit each proposed QA answer against the original goal and contract, including boundary arithmetic. "
+        "Correct any expected answer that contradicts the goal. Return JSON with a cases array of input/expected pairs.\n"
+        + json.dumps(dict(goal=idea, contract=spec, proposed=qa)), project, [])
+    cases = review["cases"]
     if not isinstance(cases, list) or not 3 <= len(cases) <= 10:
         raise ValueError("QA must supply between three and ten scenarios.")
     if any(set(case) != {"input", "expected"} for case in cases):
