@@ -22,5 +22,12 @@ const assert=require('node:assert/strict');
    assert((await page.locator('#choose').boundingBox()).height>=44,'Choose folder touch target must be at least 44px tall');
    console.log('PASS responsive layout',width);
   }
+  const original = await page.locator('video').getAttribute('src');
+  await page.reload();
+  await page.getByText(/2 searchable videos/).waitFor();
+  await Promise.all([page.waitForResponse(r=>r.url().endsWith('/folders/disconnect')),page.getByRole('button',{name:'Disconnect folder'}).click()]);
+  const revoked=await page.request.get(new URL(original,process.argv[2]).href);
+  assert.equal(revoked.status(),404);
+  console.log('PASS reload and disconnect');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e.message);process.exitCode=1});

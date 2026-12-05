@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +43,7 @@ jobs:
         if: inputs.target == 'player' || startsWith(github.ref_name, 'factory-demo/player')
         run: |
           npm install --prefix "$RUNNER_TEMP/qa" playwright@1.56.1
-          "$RUNNER_TEMP/qa/node_modules/.bin/playwright" install --with-deps chromium
+          echo "BROWSER_BINARY=$(command -v google-chrome)" >> "$GITHUB_ENV"
           echo "NODE_PATH=$RUNNER_TEMP/qa/node_modules" >> "$GITHUB_ENV"
           echo "PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright" >> "$GITHUB_ENV"
       - name: Run TakeFinder's planner, builder and release gate
