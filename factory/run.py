@@ -1,0 +1,101 @@
+"""Generate a product candidate with a noninteractive coding agent and external gates."""
+import argparse
+import datetime
+import json
+from pathlib import Path
+import os
+import shutil
+import subprocess
+import sys
+import time
+import uuid
+
+
+def command(args, cwd, **kwargs):
+    return subprocess.run(args, cwd=cwd, capture_output=True, text=True,
+                          timeout=kwargs.pop("timeout", 300), **kwargs)
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("idea", help="Product requirement in plain language")
+    cli.add_argument("--agent", choices=["codex", "attached"], default="codex")
+    cli.add_argument("--check", required=True, help="Path to independent Python acceptance script. Runs with candidate as cwd.")
+    args = cli.parse_args()
+    root = Path(command(["git", "rev-parse", "--show-toplevel"], ".",
+                        check=True).stdout.strip())
+    check = Path(args.check).resolve(strict=True)
+    run = root / ".factory-runs" / uuid.uuid4().hex[:12]
+    run.mkdir(parents=True)
+    print("Run directory:", run, flush=True)
+    candidate = run / "candidate"
+    command(["git", "clone", "--quiet", "--no-hardlinks", str(root), str(candidate)], root, check=True)
+    verifier = run / "acceptance.py"
+    shutil.copyfile(check, verifier)
+    report = dict(idea=args.idea, agent=args.agent,
+                  base=command(["git", "rev-parse", "HEAD"], candidate, check=True).stdout.strip(),
+                  stages=[])
+    def record(stage, **data):
+        report["stages"].append(dict(stage=stage, utc=datetime.datetime.now(datetime.timezone.utc).isoformat(), **data))
+        tmp = run / "report.tmp"
+        tmp.write_text(json.dumps(report, indent=2))
+        tmp.replace(run / "report.json")
+        print(stage, flush=True)
+
+    def ask(stage, instruction):
+        prompt = f"Product idea: {args.idea}\n{instruction}"
+        (run / (stage + ".prompt")).write_text(prompt)
+        if args.agent == "attached":
+            # Protocol for a coding agent already running in an IDE.
+            response = run / (stage + ".response")
+            print("Awaiting attached agent:", response, flush=True)
+            deadline = time.monotonic() + 600
+            while not response.is_file():
+                if time.monotonic() >= deadline:
+                    raise TimeoutError(stage)
+                time.sleep(0.5)
+            return response.read_text()
+        result = command(["codex", "exec", "--ephemeral", "-s",
+                          "read-only" if stage == "plan" else "workspace-write",
+                          "-o", str(candidate / ".agent-response"), "-"], candidate,
+                         input=prompt, timeout=600)
+        if result.returncode:
+            raise RuntimeError(result.stderr[-1600:])
+        path = candidate / ".agent-response"
+        response = path.read_text()
+        path.unlink()
+        return response
+
+    def verify():
+        p = command([sys.executable, str(verifier)], candidate, timeout=180)
+        return dict(passed=p.returncode == 0, output=(p.stdout + p.stderr)[-4000:])
+
+    try:
+        baseline = verify()
+        record("baseline", **baseline)
+        plan = ask("plan", "Produce concise observable acceptance criteria and a build plan. Do not edit code.")
+        record("plan", text=plan)
+        feedback = baseline["output"]
+        for n in range(1, 4):
+            response = ask(f"build-{n}", f"Implement in the candidate checkout. Preserve prior behavior. Do not change tests, factory, or Git history.\nPlan: {plan}\nObserved feedback: {feedback}")
+            record("build", attempt=n, summary=response)
+            command(["git", "add", "-N", "."], candidate, check=True)
+            diff = command(["git", "diff", "--binary", report["base"]], candidate, check=True).stdout
+            paths = command(["git","diff","--name-only",report["base"]], candidate,check=True).stdout.splitlines()
+            if any(p.startswith(("factory/", ".github/")) or p in {"evaluate.py","cases.json","windows.json"} for p in paths):
+                raise ValueError("Candidate changed protected evaluation or workflow files.")
+            outcome = verify()
+            record("verification", attempt=n, **outcome)
+            if outcome["passed"] and diff:
+                (run / "verified.patch").write_text(diff)
+                record("verified", changed=paths)
+                return 0
+            feedback = outcome["output"] or "No product change was produced."
+        record("failed", reason="Attempt limit reached")
+    except Exception as exc:
+        record("failed", reason=str(exc))
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
