@@ -32,6 +32,7 @@ def unit(values):
 @lru_cache(maxsize=2)
 def tokenizer(kind):
     tok = Tokenizer.from_file(str(MODELS / (kind + ".json")))
+    tok.no_padding()
     tok.enable_truncation(max_length=77 if kind=="clip" else 128)
     return tok
 
