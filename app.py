@@ -58,9 +58,9 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(400, {"error": str(error) or "Could not process this video."})
 
     def index_upload(self, remaining):
-        from indexing import index_video
+        from indexing import index_video, index_version, speech_available
         LIBRARY.mkdir(exist_ok=True)
-        digest = hashlib.sha256()
+        digest = hashlib.sha256(index_version().encode())
         with NamedTemporaryFile(dir=LIBRARY) as upload:
             while remaining:
                 chunk = self.rfile.read(min(1024 * 1024, remaining))
@@ -78,7 +78,7 @@ class Handler(BaseHTTPRequestHandler):
                     temp = dest.with_suffix(".new")
                     temp.write_text(json.dumps(rows))
                     temp.replace(dest)
-        return {"key": key}
+        return {"key": key, "speech": speech_available()}
 
 
 if __name__ == "__main__":

@@ -1,107 +1,138 @@
-"""Offline frame embeddings and timestamped English speech."""
-import os
+"""Local, timestamped frame recognition and speech transcription."""
+import colorsys
+from collections import Counter
 from functools import lru_cache
+import os
 from pathlib import Path
-import re
 
-os.environ.setdefault("HF_HUB_OFFLINE", "1")
 import av
 import numpy as np
-import open_clip
-import torch
-from faster_whisper import WhisperModel
+from rapidocr_onnxruntime import RapidOCR
 
 from search import search, words
 
 ROOT = Path(__file__).resolve().parent
-torch.set_num_threads(4)
+MODELS = Path(os.environ.get("TAKEFINDER_MODELS", ROOT / ".models"))
 
 
 @lru_cache(maxsize=1)
-def vision():
-    model, _, preprocess = open_clip.create_model_and_transforms(
-        "ViT-B-32-quickgelu", pretrained=str(ROOT / ".models/clip.bin"))
-    return model.eval(), preprocess, open_clip.get_tokenizer("ViT-B-32")
+def ocr():
+    return RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1)
+
+
+@lru_cache(maxsize=1)
+def classifier():
+    weights = MODELS / "mobile.pth"
+    if not weights.is_file():
+        return None
+    import torch
+    from torchvision.models import MobileNet_V3_Small_Weights, mobilenet_v3_small
+    torch.set_num_threads(3)
+    spec = MobileNet_V3_Small_Weights.DEFAULT
+    model = mobilenet_v3_small()
+    model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True))
+    return model.eval(), spec.transforms(), spec.meta["categories"]
 
 
 @lru_cache(maxsize=1)
 def speech_model():
-    return WhisperModel(str(ROOT / ".models/speech"), device="cpu",
-                        compute_type="int8", cpu_threads=4)
+    from faster_whisper import WhisperModel
+    return WhisperModel(str(MODELS / "speech"), device="cpu", compute_type="int8", cpu_threads=4)
 
 
-@torch.inference_mode()
+def color_names(image):
+    counts = Counter()
+    for r, g, b in np.asarray(image.resize((24, 24))).reshape(-1, 3) / 255:
+        hue, sat, value = colorsys.rgb_to_hsv(r, g, b)
+        if value < .14:
+            name = "black"
+        elif sat < .17:
+            name = "white" if value > .83 else "gray"
+        else:
+            name = ("red","orange","yellow","green","green","green",
+                    "cyan","blue","blue","purple","pink","red")[int(hue*12) % 12]
+        counts[name] += 1
+    return [name for name, count in counts.most_common(3) if count >= 50]
+
+
+def describe(image):
+    labels = color_names(image)
+    result, _ = ocr()(np.asarray(image)[:, :, ::-1].copy())
+    labels.extend(text for _, text, confidence in (result or []) if confidence >= .55)
+    network = classifier()
+    if network:
+        import torch
+        model, transform, categories = network
+        with torch.inference_mode():
+            probs = model(transform(image).unsqueeze(0)).softmax(dim=1)[0]
+            for idx in probs.topk(4).indices.tolist():
+                if probs[idx].item() >= .04:
+                    labels.append(categories[idx])
+    return " · ".join(labels)
+
+
 def index_video(path):
-    model, preprocess, _ = vision()
-    rows, batch = [], []
-
-    def encode_batch():
-        features = model.encode_image(torch.stack(batch), normalize=True)
-        for row, vector in zip(rows[-len(batch):], features):
-            row["embedding"] = vector.tolist()
-        batch.clear()
-
+    rows = []
     with av.open(str(path)) as media:
         if not media.streams.video:
-            raise ValueError("This file has no video track.")
+            raise ValueError("Choose a file with a video track.")
         has_audio = bool(media.streams.audio)
-        next_second = 0
         stream = media.streams.video[0]
         offset = float((stream.start_time or 0) * stream.time_base)
+        next_second = 0
         for frame in media.decode(stream):
             if frame.time is None:
                 continue
-            second = max(0, frame.time - offset)
-            if second + 0.001 < next_second:
+            second = max(0., frame.time - offset)
+            if second + .001 < next_second:
                 continue
-            rows.append(dict(start=round(second, 3), end=round(second + 1, 3),
-                             visual="", speech=""))
-            batch.append(preprocess(frame.to_image()))
-            next_second = int(second + 0.001) + 1
-            if len(batch) == 8:
-                encode_batch()
-        if batch:
-            encode_batch()
+            image = frame.to_image()
+            image.thumbnail((960, 960))
+            rows.append(dict(start=round(second,3), end=round(second+1,3),
+                             visual=describe(image), speech=""))
+            next_second = int(second + .001) + 1
     if not rows:
-        raise ValueError("No decodable frames found.")
-    if has_audio:
-        segments, _ = speech_model().transcribe(str(path), language="en",
-                                                word_timestamps=True, beam_size=1)
+        raise ValueError("This video contains no decodable frames.")
+    if has_audio and speech_available():
+        from bisect import bisect_right
+        times = [r["start"] for r in rows]
+        segments, _ = speech_model().transcribe(str(path), language="en", word_timestamps=True,
+                                                beam_size=1, condition_on_previous_text=False)
         for segment in segments:
             for word in segment.words or []:
-                i = min(len(rows) - 1, max(0, int(word.start)))
-                rows[i]["speech"] += word.word
+                index = max(0, bisect_right(times, word.start) - 1)
+                rows[index]["speech"] += word.word
     return rows
 
 
-@torch.inference_mode()
+def speech_available():
+    path = MODELS / "speech/model.bin"
+    return path.exists() and path.stat().st_size == 75537502
+
+
+def index_version():
+    return "ocr-mobile-v1-%s-%s" % (int((MODELS / "mobile.pth").exists()), int(speech_available()))
+
+
 def find_moments(query, entries):
-    model, _, tokenize = vision()
-    vector = model.encode_text(tokenize([query]), normalize=True)[0].numpy()
-    candidates = []
-    fillers = words("the a an is where when does he she it they find me show says said saying someone person clip moment video in and with of at to")
+    fillers = words("find show me the a an where when does it he she they is in on of and with says said clip video moment wearing holding")
     terms = words(query) - fillers
+    if not terms:
+        return []
+    windows = []
     for key, rows in entries:
-        windows = []
         for i, row in enumerate(rows):
-            phrase = " ".join(r["speech"].strip() for r in rows[i:i+3]).strip()
-            windows.append(dict(clip=key, start=row["start"], end=row["end"],
-                                visual="", speech=phrase))
-        # Reuse the factory's lexical ranker on transcript windows.
-        matches = search(" ".join(sorted(terms)), windows)
-        ranks = {w["start"]: n for n, w in enumerate(matches)}
-        similarities = np.asarray([r["embedding"] for r in rows], dtype="float32") @ vector
-        for i, (score, window) in enumerate(zip(similarities, windows)):
-            overlap = len(terms & words(window["speech"])) / max(1, len(terms))
-            starts_here = bool(terms & words(rows[i]["speech"]))
-            lexical = (0.23 * overlap + 0.035 * starts_here +
-                       0.006 / (1 + ranks.get(window["start"], 999)))
-            candidates.append((float(score) + lexical, window))
+            following = rows[i+1:i+3]
+            speech = " ".join(r["speech"].strip() for r in [row, *following]).strip()
+            windows.append(dict(clip=key, start=row["start"], end=row["end"], visual=row["visual"],
+                                speech=speech, at_start=row["speech"]))
+    ranked = search(" ".join(sorted(terms)), windows)
+    ranked.sort(key=lambda w: (len(terms & words(w["visual"]+" "+w["speech"])),
+                               len(terms & words(w["at_start"]))), reverse=True)
     selected = []
-    for _, item in sorted(candidates, key=lambda pair: pair[0], reverse=True):
-        if all(old["clip"] != item["clip"] or abs(old["start"] - item["start"]) >= 3
-               for old in selected):
-            selected.append(item)
+    for hit in ranked:
+        if all(hit["clip"] != old["clip"] or abs(hit["start"]-old["start"]) >= 3 for old in selected):
+            selected.append(hit)
             if len(selected) == 8:
                 break
     return selected

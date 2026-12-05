@@ -27,9 +27,9 @@ function enqueue(list) {
   for (const file of list) queue = queue.then(async () => {
     el('library').textContent = 'Indexing ' + file.name + ' locally…';
     try {
-      const {key} = await post('/index', file);
+      const {key,speech} = await post('/index', file);
       files.set(key, file);
-      el('library').textContent = 'Ready · ' + [...files.values()].map(f=>f.name).join(', ');
+      el('library').textContent = 'Ready · ' + [...files.values()].map(f=>f.name).join(', ') + (speech ? '' : ' · visual search only (speech model unavailable)');
       el('find').disabled = false;
     } catch(e) {el('library').textContent = file.name + ' · ' + e.message;}
   });
@@ -48,7 +48,7 @@ document.querySelector('form').onsubmit = async e => {
       const button = document.createElement('button');
       const file = files.get(hit.clip);
       const stamp = Math.floor(hit.start / 60) + ':' + String(Math.floor(hit.start % 60)).padStart(2,'0');
-      button.textContent = stamp + ' · ' + file.name + (hit.speech ? ' · “' + hit.speech + '”' : '');
+      button.textContent = stamp + ' · ' + file.name + ' · ' + hit.visual + (hit.speech ? ' · “' + hit.speech + '”' : '');
       button.onclick = async () => {
         if (activeKey !== hit.clip) {
           if (url) URL.revokeObjectURL(url);

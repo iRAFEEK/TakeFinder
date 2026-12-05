@@ -5,12 +5,12 @@ cd "$(dirname "$0")"
 .venv/bin/pip install -r requirements.txt
 mkdir -p .models/speech
 fetch() {
-  if [ ! -s "$2" ]; then
+  if [ ! -s "$2" ] || { [ "$2" = ".models/speech/model.bin" ] && [ "$(wc -c < "$2")" -ne 75537502 ]; }; then
     curl -fLsS --retry 2 "$1" -o "$2.part"
     mv "$2.part" "$2"
   fi
 }
-fetch https://huggingface.co/timm/vit_base_patch32_clip_224.openai/resolve/main/open_clip_pytorch_model.bin .models/clip.bin
+fetch https://download.pytorch.org/models/mobilenet_v3_small-047dcff4.pth .models/mobile.pth
 for f in config.json model.bin tokenizer.json vocabulary.txt; do
   fetch "https://huggingface.co/Systran/faster-whisper-tiny.en/resolve/main/$f" ".models/speech/$f"
 done
