@@ -1,0 +1,2 @@
+open-clip-torch>=3,<4
+faster-whisper>=1.2,<2

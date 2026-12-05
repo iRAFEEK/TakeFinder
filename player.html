@@ -2,45 +2,65 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TakeFinder</title>
 <style>
-body{max-width:46rem;margin:5vh auto;padding:1rem;background:#171920;color:#f8f5ef;font:1rem/1.5 system-ui}
-input,button{font:inherit;padding:.5rem}video{width:100%;margin-top:1rem;background:#101114}
-#results button{display:block;margin:.5rem 0;text-align:left} label{display:block;margin:1rem 0}
+*{box-sizing:border-box}body{max-width:58rem;margin:6vh auto;padding:1.3rem;background:#14181b;color:#f1f3ef;font:1rem/1.5 Inter,system-ui}
+h1{font-size:2.8rem;letter-spacing:-.07em;margin:0 0 1.3rem}label{display:block}#drop{border:1px dashed #84a398;padding:1rem;border-radius:.6rem}#clips{display:block;margin-top:.65rem}
+form{margin:1.5rem 0 .5rem}form div{display:flex;gap:.4rem}input,button{font:inherit}#query{flex:1;min-width:0;padding:.6rem}button{cursor:pointer;border:0;border-radius:.3rem;padding:.55rem .8rem;background:#b5ead1;color:#12241e}button:disabled{opacity:.5}video{width:100%;max-height:48vh;background:#0b0d0d}#results button{display:block;text-align:left;margin:.4rem 0;background:#273333;color:#fff}
 </style>
 <h1>TakeFinder</h1>
-<label>Choose videos matching your index <input id="clips" type="file" accept="video/*" multiple></label>
-<form><label>Describe the moment <input id="query" required placeholder="red notebook start again"></label><button>Find moments</button></form>
-<p id="status" role="status"></p><section id="results"></section><video controls></video>
+<label id="drop">Drop short videos here to index them on this computer
+<input id="clips" type="file" accept="video/*,.mov,.m4v" multiple></label>
+<p id="library" aria-live="polite"></p>
+<form><label for="query">Describe a moment or enter spoken words</label><div><input id="query" required placeholder="holding up a red notebook"><button id="find" disabled>Find moments</button></div></form>
+<p id="status" role="status"></p><video controls playsinline></video><section id="results"></section>
 <script>
+const el = id => document.getElementById(id);
+const files = new Map();
 const video = document.querySelector('video');
-let activeFile, localUrl;
-document.querySelector('form').onsubmit = async event => {
-  event.preventDefault();
-  const results = document.querySelector('#results');
-  const status = document.querySelector('#status');
-  results.replaceChildren();
+let activeKey, url, queue = Promise.resolve();
+async function post(path, body) {
+  const res = await fetch(path, {method:'POST', headers:{'X-TakeFinder':'local'}, body});
+  const data = await res.json();
+  if (!res.ok) throw Error(data.error);
+  return data;
+}
+function enqueue(list) {
+  for (const file of list) queue = queue.then(async () => {
+    el('library').textContent = 'Indexing ' + file.name + ' locally…';
+    try {
+      const {key} = await post('/index', file);
+      files.set(key, file);
+      el('library').textContent = 'Ready · ' + [...files.values()].map(f=>f.name).join(', ');
+      el('find').disabled = false;
+    } catch(e) {el('library').textContent = file.name + ' · ' + e.message;}
+  });
+}
+el('clips').onchange = e => enqueue(e.target.files);
+window.ondragover = e => e.preventDefault();
+window.ondrop = e => {e.preventDefault();enqueue(e.dataTransfer.files);};
+document.querySelector('form').onsubmit = async e => {
+  e.preventDefault();
+  el('results').replaceChildren();
+  el('status').textContent = 'Searching…';
   try {
-    const response = await fetch('/search?q=' + encodeURIComponent(document.querySelector('#query').value));
-    if (!response.ok) throw Error();
-    const hits = await response.json();
-    status.textContent = hits.length ? '' : 'No matching moments found.';
+    const hits = await post('/search', JSON.stringify({query:el('query').value, clips:[...files.keys()]}));
+    el('status').textContent = hits.length ? 'Closest moments' : 'No results';
     for (const hit of hits) {
       const button = document.createElement('button');
-      button.textContent = hit.clip + ' · ' + hit.start + 's · ' + hit.visual;
+      const file = files.get(hit.clip);
+      const stamp = Math.floor(hit.start / 60) + ':' + String(Math.floor(hit.start % 60)).padStart(2,'0');
+      button.textContent = stamp + ' · ' + file.name + (hit.speech ? ' · “' + hit.speech + '”' : '');
       button.onclick = async () => {
-        const file = Array.from(document.querySelector('#clips').files).find(f => f.name === hit.clip);
-        if (!file) { status.textContent = 'Choose ' + hit.clip + ' above to play this moment.'; return; }
-        if (activeFile !== file) {
-          if (localUrl) URL.revokeObjectURL(localUrl);
-          activeFile = file;
-          localUrl = URL.createObjectURL(file);
-          video.src = localUrl;
+        if (activeKey !== hit.clip) {
+          if (url) URL.revokeObjectURL(url);
+          url = URL.createObjectURL(file);
+          video.src = url;
+          activeKey = hit.clip;
         }
         video.currentTime = hit.start;
-        try { await video.play(); status.textContent = ''; }
-        catch { status.textContent = 'Playback failed. Check the video format.'; }
+        try {await video.play();} catch {el('status').textContent = 'Browser could not play this format. Try an H.264 MP4.';}
       };
-      results.append(button);
+      el('results').append(button);
     }
-  } catch { status.textContent = 'Could not read the local video index.'; }
+  } catch(error) {el('status').textContent = error.message;}
 };
 </script></html>
