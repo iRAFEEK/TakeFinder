@@ -1,9 +1,20 @@
 # TakeFinder
 
-Find a moment in a local video library using visual and spoken clues.
+Import short videos and search for a moment using on-screen text, visual labels, colors or spoken English. Click a result to play from its timestamp. Indexing and search run locally after setup.
 
-Run the baseline with `python3 evaluate.py`. The sample index is hand-labeled. Each window has a clip filename, start and end in seconds, visual description, and speech. The evaluator checks the top clip and a two-second timestamp tolerance.
+## Run the product
 
-Product development uses `product`. Factory development uses `factory`. Keep private footage and credentials outside the repository.
+Use Python 3.12. Setup downloads dependencies and model weights.
 
-Run the local player with `python3 app.py` and open http://127.0.0.1:8765. Choose videos whose filenames match windows.json.
+```sh
+./setup.sh
+.venv/bin/python app.py
+```
+
+Open http://127.0.0.1:8765 and choose or drop your videos. Frames are sampled about once per second. OCR and image classification supply searchable labels; Whisper supplies timestamped English words. The first import builds a local index. The browser uses the file you select for playback.
+
+## Run the factory
+
+[Factory instructions](factory/README.md) · [Workflow](.github/workflows/factory.yml) · [Run evidence](factory/evidence/)
+
+Our Python orchestration turns a goal into an isolated candidate, runs its acceptance gate, feeds failures back to the builder, and exports a verified patch. The GitHub workflow runs a coding model on its own runner. For new small Python tools, the prototype target generates a contract and independent QA examples from one prompt.

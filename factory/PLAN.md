@@ -1,6 +1,6 @@
 # From idea to verified patch
 
-1. Capture the idea, starting Git revision, and an independent acceptance command. The default command for a Python application runs unittest discovery. Supply a project-specific command for release evidence.
+1. Capture the idea, starting Git revision, and an independent acceptance command. The default TakeFinder gate imports an actual MP4 and checks two searches. Supply a project-specific command for release evidence.
 2. Ask a planner for observable requirements and failure modes. Save its response before implementation.
 3. Give a coding model only the idea, the plan, and explicitly selected source files. It returns proposed file contents. Apply them in a clean disposable checkout. Keep fixture answers and the verifier outside the editable file list.
 4. Run the verifier before and after. On failure, send diagnostics back to the builder for at most two further attempts. Keep the last candidate and record failures even if a provider is unavailable.

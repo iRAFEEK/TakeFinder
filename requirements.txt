@@ -1,4 +1,4 @@
-av>=16,<20
+av>=16,<17
 rapidocr-onnxruntime>=1.4,<2
 pillow>=10
 faster-whisper>=1.2,<2
