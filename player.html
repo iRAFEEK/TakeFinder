@@ -1,19 +1,41 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TakeFinder · Video library</title><link rel="stylesheet" href="/folder.css">
-<main><header><h1>TakeFinder</h1><p>Search the moments in your video folder.</p></header>
-<section aria-labelledby="library-title"><h2 id="library-title">Video library</h2>
-<button id="choose">Choose folder</button> <button id="disconnect" hidden>Disconnect folder</button>
-<details id="manual"><summary>Enter a local folder path</summary><form id="folderForm"><label for="path">Folder on this computer</label><input id="path" required placeholder="/Users/you/Movies"><button>Connect folder</button></form></details>
-<p id="library" role="status">Choose a folder to index its videos on this computer.</p></section>
-<form id="search"><label for="query">Describe a moment</label><div class="row"><input id="query" type="search" required placeholder="Someone holding a black bottle"><button id="find" disabled>Find moments</button></div></form>
-<p id="status" role="status"></p><div class="workspace"><section id="results" aria-label="Matching moments"></section><video controls playsinline aria-label="Selected moment"></video></div></main>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TakeFinder · Video library</title><link rel="stylesheet" href="/folder.css"><style>
+:root{color-scheme:dark;--ink:#f5f5ed;--muted:#adb5ae;--mint:#b7f1bc;--line:#38423e;--panel:#202824}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#121815;color:var(--ink);font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+[hidden]{display:none!important}button,input,summary{font:inherit}button,summary{cursor:pointer}
+.top{height:74px;padding:0 max(6vw,20px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center;font-size:22px;font-weight:720;letter-spacing:-1px}
+.mark{display:inline-grid;gap:3px;transform:skew(-13deg)}.mark i{display:block;width:23px;height:5px;background:var(--mint);border-radius:2px}.mark i:first-child{width:17px}.mark i:last-child{width:20px}
+.local{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}.local:before{content:"";width:7px;height:7px;background:var(--mint);border-radius:50%}
+main{width:min(1040px,88%);margin:clamp(34px,6vh,76px) auto;padding:0}
+h1{font-size:clamp(38px,6vw,70px);letter-spacing:-.065em;line-height:1.03;margin:0 0 12px;font-weight:650}
+header p{color:var(--muted);margin:0 0 32px}.library-card{padding:clamp(20px,3.5vw,40px);border:1px solid #425048;border-radius:20px;background:linear-gradient(110deg,#27362c,#202823 70%);margin-bottom:32px}
+.card-head,.actions,.row{display:flex;align-items:center;gap:14px}.card-head{margin-bottom:16px}.card-head h2{font-size:21px;letter-spacing:-.04em;margin:0}
+.folder-icon{width:37px;height:27px;margin-top:4px;border:2px solid var(--mint);border-radius:5px;position:relative}.folder-icon:before{content:"";position:absolute;left:-2px;top:-8px;width:16px;height:6px;border:2px solid var(--mint);border-bottom:0;border-radius:4px 5px 0 0}
+#library{margin:0 0 20px;color:#cad0ca;overflow-wrap:anywhere}.actions{flex-wrap:wrap}button{border:1px solid transparent;border-radius:10px;min-height:46px;padding:10px 18px;font-weight:600;background:var(--mint);color:#122717}button:hover{filter:brightness(1.07)}button:disabled{opacity:.46;cursor:default}
+#disconnect{background:transparent;color:var(--ink);border-color:#67786e}details{margin-top:16px}summary{color:var(--muted);font-size:14px;width:fit-content}summary:hover{color:var(--ink)}
+label{display:block;font-weight:620;margin-bottom:8px}#folderForm{margin-top:14px}input{min-width:0;width:100%;background:#111814;color:var(--ink);border:1px solid #57665a;border-radius:10px;padding:12px 14px;min-height:46px}input::placeholder{color:#a5b0a7}
+.row{align-items:stretch;gap:8px}.row button{flex-shrink:0}#query{font-size:18px}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #caf7ad;outline-offset:3px}
+#status{color:var(--muted);margin:18px 0 10px}.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start}
+video{width:100%;background:#0a0e0b;border-radius:12px}.result{background:#232d27;color:var(--ink);border:1px solid var(--line);display:block;width:100%;text-align:left;overflow-wrap:anywhere;margin-bottom:8px}
+@media(max-width:640px){main{width:calc(100% - 36px)}.top{height:60px}.library-card{border-radius:14px}.workspace{grid-template-columns:1fr}.row{flex-wrap:wrap}.row input{flex:1 1 180px}.row button{flex:1 0 auto}.local{font-size:12px}}
+</style></head><body>
+<div class="top"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>TakeFinder</div><span class="local">On this device</span></div>
+<main><header><h1>Video library</h1><p>Find a moment across the videos in your folder.</p></header>
+<section class="library-card" aria-labelledby="library-title"><div class="card-head"><span class="folder-icon" aria-hidden="true"></span><h2 id="library-title">Local folder</h2></div>
+<p id="library" role="status">Connect a folder to search its videos and subfolders.</p>
+<div class="actions"><button id="choose">Choose folder</button><button id="disconnect" hidden>Disconnect folder</button></div>
+<details id="manual"><summary>Enter a local folder path</summary><form id="folderForm"><label for="path">Folder on this computer</label><div class="row"><input id="path" required placeholder="/Users/you/Movies"><button>Connect folder</button></div></form></details></section>
+<form id="search"><label for="query">Describe a moment</label><div class="row"><input id="query" type="search" required placeholder="Someone holding a black bottle" disabled><button id="find" disabled>Find moments</button></div></form>
+<p id="status" role="status"></p><div class="workspace"><section id="results" aria-label="Matching moments"></section><video hidden controls playsinline aria-label="Selected moment"></video></div></main>
 <script>
 const byId = id => document.getElementById(id);
 const player = document.querySelector('video');
 let clips = new Map(), generation = 0, searchId = 0;
 async function post(route,data){
  const r=await fetch(route,{method:'POST',headers:{'Content-Type':'application/json','X-TakeFinder':'local'},body:JSON.stringify(data)});
+ if(!(r.headers.get('content-type')||'').includes('application/json'))throw Error('This local server could not open the library. Refresh TakeFinder and reconnect your folder.');
  const body=await r.json(); if(!r.ok) throw Error(body.error || 'Request failed'); return body;
 }
 async function connect(path, previousToken){
@@ -25,15 +47,15 @@ async function connect(path, previousToken){
   const former=sessionStorage.getItem('folder');
   sessionStorage.setItem('folder',folder.folder);byId('disconnect').hidden=false;
   if(former && former!==folder.folder)await post('/folders/disconnect',{folder:former});
-  clips=new Map(); byId('results').replaceChildren(); byId('status').textContent='';
-  player.removeAttribute('src');player.load();const failures=[];
+  clips=new Map();byId('query').disabled=true; byId('results').replaceChildren(); byId('status').textContent='';
+  player.hidden=true;player.removeAttribute('src');player.load();const failures=[];
   for(const [i,file] of folder.files.entries()){
    if(seq!==generation)return;
    byId('library').textContent=folder.name+' · Indexing '+(i+1)+' of '+folder.files.length+' · '+file.name;
    try {
     const {key}=await post('/folder-index',{folder:folder.folder,id:file.id});
     if(seq!==generation)return;
-    clips.set(key,{name:file.name,url:'/media/'+folder.folder+'/'+file.id});byId('find').disabled=false;
+    clips.set(key,{name:file.name,url:'/media/'+folder.folder+'/'+file.id});byId('find').disabled=false;byId('query').disabled=false;
    } catch(e){failures.push(file.name+': '+e.message);}
   }
   if(seq!==generation)return;
@@ -42,7 +64,7 @@ async function connect(path, previousToken){
 }
 byId('disconnect').onclick=async()=>{
  const token=sessionStorage.getItem('folder'); ++generation; ++searchId;
- sessionStorage.removeItem('folder');clips.clear();player.removeAttribute('src');player.load();
+ sessionStorage.removeItem('folder');clips.clear();byId('query').disabled=true;player.hidden=true;player.removeAttribute('src');player.load();
  byId('disconnect').hidden=true;byId('find').disabled=true;byId('status').textContent='';
  byId('results').replaceChildren();byId('library').textContent='Folder disconnected.';
  if(token){try{await post('/folders/disconnect',{folder:token});}catch(e){byId('library').textContent=e.message;}}
@@ -61,7 +83,7 @@ byId('search').onsubmit=async e=>{
    const button=document.createElement('button');button.className='result';
    const time=Math.floor(hit.start/60)+':'+String(Math.floor(hit.start%60)).padStart(2,'0');
    button.textContent=time+' · '+clip.name+(hit.speech?' · '+hit.speech:'');
-   button.onclick=()=>{player.src=clip.url+'#t='+hit.start;player.play().catch(()=>{byId('status').textContent='Press play to view the selected moment.';});};
+   button.onclick=()=>{player.hidden=false;player.src=clip.url+'#t='+hit.start;player.play().catch(()=>{byId('status').textContent='Press play to view the selected moment.';});};
    byId('results').append(button);
   }
  }catch(e){if(id===searchId)byId('status').textContent=e.message;}
