@@ -10,6 +10,8 @@ import numpy as np
 from rapidocr_onnxruntime import RapidOCR
 
 from search import search, words
+from semantics import available, embed_frame, embed_text
+from retrieval import rank_signals
 
 ROOT = Path(__file__).resolve().parent
 MODELS = Path(os.environ.get("TAKEFINDER_MODELS", ROOT / ".models"))
@@ -89,7 +91,7 @@ def index_video(path):
             image = frame.to_image()
             image.thumbnail((960, 960))
             rows.append(dict(start=round(second,3), end=round(second+1,3),
-                             visual=describe(image), speech=""))
+                             visual=describe(image), speech="", frame_vector=embed_frame(image)))
             next_second = int(second + .001) + 1
     if not rows:
         raise ValueError("This video contains no decodable frames.")
@@ -102,6 +104,10 @@ def index_video(path):
             for word in segment.words or []:
                 index = max(0, bisect_right(times, word.start) - 1)
                 rows[index]["speech"] += word.word
+    for i, row in enumerate(rows):
+        speech = " ".join(r["speech"].strip() for r in rows[i:i+3]).strip()
+        row["speech_vector"] = embed_text(speech, "sentence")
+        row["label_vector"] = embed_text(row["visual"], "sentence")
     return rows
 
 
@@ -111,7 +117,7 @@ def speech_available():
 
 
 def index_version():
-    return "ocr-mobile-v1-%s-%s" % (int((MODELS / "mobile.pth").exists()), int(speech_available()))
+    return f"semantic-v1-{int((MODELS / 'mobile.pth').exists())}-{int(speech_available())}-{int(available('sentence'))}-{int(available('clip'))}"
 
 
 def find_moments(query, entries):
@@ -119,16 +125,26 @@ def find_moments(query, entries):
     terms = words(query) - fillers
     if not terms:
         return []
+    sentence = embed_text(query, "sentence")
+    scene = embed_text(query, "clip")
+    signals = []
     windows = []
+    def cosine(a,b):
+        return float(np.dot(a,b)) if a and b else 0.
+
     for key, rows in entries:
         for i, row in enumerate(rows):
             following = rows[i+1:i+3]
             speech = " ".join(r["speech"].strip() for r in [row, *following]).strip()
+            lexical = len(terms & words(row["visual"]+" "+speech)) / len(terms)
+            semantic = max(cosine(sentence,row.get("speech_vector")), cosine(sentence,row.get("label_vector")))
+            visual = cosine(scene,row.get("frame_vector"))
+            if not lexical and semantic < .2 and visual < .16:
+                continue
+            signals.append((lexical + .12*len(terms & words(row["speech"]))/len(terms), semantic, visual))
             windows.append(dict(clip=key, start=row["start"], end=row["end"], visual=row["visual"],
                                 speech=speech, at_start=row["speech"]))
-    ranked = search(" ".join(sorted(terms)), windows)
-    ranked.sort(key=lambda w: (len(terms & words(w["visual"]+" "+w["speech"])),
-                               len(terms & words(w["at_start"]))), reverse=True)
+    ranked = [windows[i] for i in rank_signals(signals)]
     selected = []
     for hit in ranked:
         if all(hit["clip"] != old["clip"] or abs(hit["start"]-old["start"]) >= 3 for old in selected):
