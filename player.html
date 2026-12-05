@@ -6,6 +6,7 @@
 <section class="library-card" aria-labelledby="library-title"><div class="card-head"><span class="folder-icon" aria-hidden="true"></span><h2 id="library-title">Local folder</h2></div>
 <p id="library" role="status">Connect a folder to search photos and videos in its subfolders.</p>
 <div class="actions"><button id="choose">Choose folder</button><button id="resume" hidden>Resume indexing</button><button id="disconnect" hidden>Disconnect folder</button></div>
+<dialog id="picker" aria-labelledby="pickerTitle"><h2 id="pickerTitle">Choose a folder</h2><div id="shortcuts"></div><p id="location" role="status"></p><button id="up">Up one folder</button><div id="directories"></div><div class="actions"><button id="useFolder">Use this folder</button><button id="cancelPicker">Cancel</button></div></dialog>
 <details id="manual"><summary>Enter a local folder path</summary><form id="folderForm"><label for="path">Folder on this computer</label><div class="row"><input id="path" required placeholder="/Users/you/Movies"><button>Connect folder</button></div></form></details></section>
 <form id="search"><label for="query">Describe a moment</label><div class="row"><input id="query" type="search" required placeholder="Someone holding a black bottle" disabled><button id="find" disabled>Find moments</button></div></form>
 <p id="status" role="status"></p><div class="workspace"><section id="results" aria-label="Matching moments"></section><video hidden controls playsinline aria-label="Selected moment"></video><img id="photo" hidden alt="Selected photo"></div></main>
@@ -84,7 +85,29 @@ byId('disconnect').onclick=async()=>{
  if(token){try{await post('/folders/disconnect',{folder:token});}catch(e){byId('library').textContent=e.message;}}
 };
 if(sessionStorage.getItem('folder'))connect('',sessionStorage.getItem('folder'));
-byId('choose').onclick=()=>connect('');
+let chosenPath='',browseId=0;
+async function browse(path){
+ const id=++browseId;
+ byId('useFolder').disabled=true;byId('location').textContent='Opening…';
+ try{
+  const listing=await post('/browse',{path});
+  if(id!==browseId)return;
+  chosenPath=listing.path;byId('location').textContent=listing.path;
+  byId('up').disabled=listing.parent===listing.path;byId('up').onclick=()=>browse(listing.parent);
+  function buttons(container,items){
+   container.replaceChildren();
+   for(const [name,destination] of items){
+    const button=document.createElement('button');button.textContent=name;button.onclick=()=>browse(destination);container.append(button);
+   }
+  }
+  buttons(byId('shortcuts'),listing.shortcuts.map(p=>[p.split('/').pop(),p]));
+  buttons(byId('directories'),listing.children.map(name=>[name,listing.path.replace(/\/$/,'')+'/'+name]));
+  byId('useFolder').disabled=false;
+ }catch(err){if(id===browseId)byId('location').textContent='Could not open this folder. Choose another location or cancel.';}
+}
+byId('choose').onclick=()=>{byId('picker').showModal();browse(chosenPath);};
+byId('cancelPicker').onclick=()=>byId('picker').close();
+byId('useFolder').onclick=()=>{byId('picker').close();connect(chosenPath);};
 byId('folderForm').onsubmit=e=>{e.preventDefault();connect(byId('path').value);};
 byId('search').onsubmit=async e=>{
  e.preventDefault();if(!clips.size)return; const id=++searchId;

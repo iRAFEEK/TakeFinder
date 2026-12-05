@@ -45,6 +45,8 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if self.path == "/index":
                 result = self.index_upload(length)
+            elif self.path == "/browse":
+                result = folders.browse(json.loads(self.rfile.read(length)).get("path"))
             elif self.path == "/folders":
                 result = folders.connect(json.loads(self.rfile.read(length)).get("path"))
             elif self.path == "/folders/reopen":

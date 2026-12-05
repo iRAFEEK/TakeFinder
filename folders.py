@@ -18,6 +18,20 @@ progress = {}
 lock = threading.Lock()
 
 
+def browse(path=None):
+    home = Path.home()
+    current = Path(path or home).expanduser().resolve(strict=True)
+    if not current.is_dir():
+        raise ValueError("This folder is no longer available.")
+    children = sorted((p.name for p in current.iterdir()
+                       if not p.name.startswith(".") and p.is_dir()), key=str.casefold)
+    shortcuts = [home / name for name in ("Downloads", "Movies", "Pictures", "Documents", "Desktop")]
+    if Path("/Volumes").is_dir():
+        shortcuts.append(Path("/Volumes"))
+    return dict(path=str(current), parent=str(current.parent), children=children,
+                shortcuts=[str(p) for p in shortcuts if p.is_dir()])
+
+
 def choose_folder():
     if sys.platform == "darwin":
         result = subprocess.run(["osascript", "-e",
